@@ -54,7 +54,7 @@ Write-Host "Action:   wscript.exe `"$launcher`""
 
 if ($PSCmdlet.ShouldProcess($TaskName, 'Register the Scheduled Task')) {
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal `
-        -Settings $settings -Description 'Tell Faginux on Telegram when S: has less than 200 GB free (tools/disk-space-check).' `
+        -Settings $settings -Description 'Tell Faginux on Telegram when T: has less than 200 GB free (tools/disk-space-check).' `
         -Force | Out-Null
     $info = Get-ScheduledTaskInfo -TaskName $TaskName
     Write-Host "Registered. Next run: $($info.NextRunTime)"

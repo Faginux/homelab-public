@@ -104,4 +104,4 @@ orphaned:
   max_orphaned_files_to_delete: 50
   min_file_age_minutes: 0
 cat:
-  S:\Downloads_torrent\complete: S:\Downloads_torrent\complete/
+  T:\Downloads_torrent\complete: T:\Downloads_torrent\complete/

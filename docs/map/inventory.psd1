@@ -52,7 +52,7 @@
             Hardware = @{
                 Cpu = 'AMD Ryzen 9 5900X'; Cores = '12C / 24T'; RamGb = 32; Gpu = 'NVIDIA RTX 3080 Ti, 12 GB'
                 Disks = @(
-                    @{ Label = 'NVMe';      Value = '2 x 1 TB (system, games)' }
+                    @{ Label = 'NVMe';      Value = '3 x 1 TB (system, games, torrents)' }
                     @{ Label = 'Media HDD'; Value = '22 TB + 18 TB (Seagate Exos)' }
                     @{ Label = 'Media SSD'; Value = '4 TB + 1 TB (Samsung SATA)' }
                     @{ Label = 'USB';       Value = '2 x 4 TB HDD + 2 TB SSD' }
@@ -66,6 +66,7 @@
                     @{ Letter = 'H'; Model = 'Samsung SSD 860 EVO 1TB'; Bus = 'SATA'; SizeTb = 1;  Role = 'Radarr root' }
                     @{ Letter = 'I'; Model = 'Samsung PSSD T7';         Bus = 'USB';  SizeTb = 2;  Role = 'Sonarr root, external disk' }
                     @{ Letter = 'S'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'System, repo, Docker appdata, Tdarr staging' }
+                    @{ Letter = 'T'; Model = 'Lexar SSD NM7A1 1TB';     Bus = 'NVMe'; SizeTb = 1;  Role = 'qBittorrent downloads and seeding' }
                 )
             }
         }

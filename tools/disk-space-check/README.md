@@ -1,12 +1,13 @@
 # disk-space-check
 
-A Scheduled Task of ARCADE that sends a Telegram message when S: has too little free
-space. S: holds the game library and the torrents of qBittorrent (since 2026-10-16). On
-2026-10-25 S: had only 36 GB free, after the downloads of about 20 films on 2026-10-20.
+A Scheduled Task of ARCADE that sends a Telegram message when T: has too little free
+space. T: holds only the torrents of qBittorrent (since 2026-11-28). Before that date the
+torrents were on S:, with the game library. On 2026-10-25 S: had only 36 GB free, after
+the downloads of about 20 films on 2026-10-20.
 
 ## What it does
 
-`Invoke-DiskSpaceCheck.ps1` reads the free space of S: and finds a level:
+`Invoke-DiskSpaceCheck.ps1` reads the free space of T: and finds a level:
 
 | Level | Condition | Message |
 |---|---|---|
@@ -18,16 +19,17 @@ space. S: holds the game library and the torrents of qBittorrent (since 2026-10-
 - The return to ok needs 220 GB, not 200 GB. The difference of 20 GB stops a series of
   messages when the free space moves near 200 GB (a download starts, a torrent goes).
 - A change from critical to warning sends no message. The next message is the return to ok.
-- The warning and critical messages tell the size of the qBittorrent torrents on S:. The
+- The warning and critical messages tell the size of the qBittorrent torrents on T:. The
   script reads them from the API on `localhost:8082` (read only, no credentials).
-- The state (`state-S.json`) and the log (`check.ndjson`) are in
-  `%LOCALAPPDATA%\homelab\disk-space-check`, on C:. On a full S:, a write to S: fails at
-  the time when the message is necessary.
+- The state (`state-T.json`) and the log (`check.ndjson`) are in
+  `%LOCALAPPDATA%\homelab\disk-space-check`, on C:. On a full disk, a write to that disk
+  fails at the time when the message is necessary. `state-S.json` is the old state of S:.
 - The log has a line only for a change of level or a message. A run with no change writes
   nothing. To see if the task runs, read `LastRunTime` and `LastTaskResult` of the task.
 - If Telegram fails, the state does not change. The next run tries again (30 minutes later).
-- The script is on S:. If S: is not available, the task cannot start and `LastTaskResult`
-  is not 0. The level `missing` works only for a drive that does not hold the script.
+- The script is on S: and checks T:. If T: is not available, the level is `missing` and the
+  script sends a message. If S: is not available, the task cannot start and
+  `LastTaskResult` is not 0.
 
 The bot is the shared "Ops" bot (`S:\Scripts\Tmm\telegram.config.psd1`), as for
 `tools/glances-lhm`. The text of the messages is in Italian, in the uniform format.
@@ -35,7 +37,7 @@ The bot is the shared "Ops" bot (`S:\Scripts\Tmm\telegram.config.psd1`), as for
 ## Why not Beszel or Glances
 
 - Beszel: the agent runs on ARCADE, but its "Disk" limit is a percentage and it is the
-  maximum of all the file systems (`PROBLEMI-E-SOLUZIONI.md` §12.6). 200 GB free on S: is 78.5%
+  maximum of all the file systems (`PROBLEMI-E-SOLUZIONI.md` §12.6). 200 GB free on T: is 79%
   used, and D:, G: and H: are already above that. The hub is on the scope, which is in downgrade.
 - Glances: the limits are percentages and Glances has no Telegram.
 
@@ -80,3 +82,13 @@ Remove-Item -Recurse -LiteralPath (Join-Path $env:LOCALAPPDATA 'homelab\disk-spa
 - The return to ok: with the last level warning and 259 GB free, the level stays warning when
   `ClearGB` is 270, and it goes to ok when `ClearGB` is 255. Critical to warning: no message.
 - Task registered, one run started by hand: `LastTaskResult` 0, no state file (no change).
+
+## Verified on 2026-11-28 (change from S: to T:)
+
+- `-NoSend` with the real limits: 953 GB free on T:, level ok, no message.
+- `-NoSend` with test limits: the warning and critical texts on T: with no torrent, the
+  warning text on S: with 1 torrent (20 GB), and the text for a drive that does not exist.
+- This test found an error. With no torrent on the drive, the script stopped in
+  `Get-TorrentSummary`, so it could not send a message. The correction is in the same change.
+- The register script ran again (new description). One run started by hand gave
+  `LastTaskResult` 0.

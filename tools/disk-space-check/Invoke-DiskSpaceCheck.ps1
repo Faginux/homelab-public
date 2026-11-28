@@ -3,7 +3,7 @@
     Tell Faginux on Telegram when a disk of ARCADE has too little free space.
 
 .DESCRIPTION
-    The script reads the free space of one drive (default S:). It has three levels:
+    The script reads the free space of one drive (default T:). It has three levels:
       ok        free space >= ClearGB, or the last level was ok and free >= WarningGB
       warning   free space < WarningGB
       critical  free space < CriticalGB
@@ -12,7 +12,7 @@
     WarningGB: the difference stops a series of messages when the free space moves
     near the limit. A change from critical to warning sends no message.
 
-    S: holds the torrents of qBittorrent. The message tells how many GB of torrents
+    T: holds the torrents of qBittorrent. The message tells how many GB of torrents
     are on the drive (API on localhost:8082, read only, no credentials).
 
     The state and the log are on C: (DataDir), not on the drive that it checks:
@@ -26,7 +26,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[A-Za-z]$')]
-    [string]$DriveLetter = 'S',
+    [string]$DriveLetter = 'T',
 
     [int]$WarningGB = 200,
     [int]$CriticalGB = 100,
@@ -95,7 +95,9 @@ function Get-TorrentSummary {
             $path = if ($_.PSObject.Properties['content_path'] -and $_.content_path) { $_.content_path } else { $_.save_path }
             $path -like "${DriveLetter}:*"
         })
-    $bytes = ($onDrive | Measure-Object -Property size -Sum).Sum
+    # No Measure-Object here: with no torrent on the drive it returns nothing, and the script stops.
+    $bytes = 0
+    foreach ($torrent in $onDrive) { $bytes += $torrent.size }
     return [pscustomobject]@{ Count = $onDrive.Count; GB = [math]::Round([double]$bytes / 1GB) }
 }
 
