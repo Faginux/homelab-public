@@ -1,12 +1,14 @@
 #Requires -Version 7.0
 <#
-  New-ItaOverlay.ps1  -  v1.1  (2026-11-29).
+  New-ItaOverlay.ps1  -  v1.2  (2026-11-29).
+  v1.2: the label for a series that is fully in Italian is "IT" (before:
+  "IT A"). It is the same text as on the movie and season posters.
   v1.1: series with a Plex NFO agent GUID also get a plex_search builder
   (exact title and year). Kometa v2.5.5 cannot map them by TVDB or TMDB ID
   (Kometa issue #3879, the fix is only in the nightly branch).
 
   "Cascading" Italian flag for TV series and Anime. It is a request of the operator:
-    - SERIES poster:    "IT A"      all the episodes of all the seasons
+    - SERIES poster:    "IT"        all the episodes of all the seasons
                                      have Italian audio.
                         "IT S1-3,8" only some seasons are complete
                                      in Italian (list if it fits in the
@@ -123,7 +125,7 @@ foreach ($libName in $Libraries) {
         if ($full.Count -eq 0) { continue }
         $info = $guidMap[[string]$g.Name]
         if (-not $info -or (-not $info.ByTitle -and -not $info.Tvdb -and -not $info.Tmdb)) { continue }
-        $label = if ($full.Count -eq $seasonCount) { 'IT A' } else {
+        $label = if ($full.Count -eq $seasonCount) { 'IT' } else {
             $r = Format-SeasonRange $full
             if ($r.Length -le $MaxSeasonText) { "IT S$r" } else { 'IT S' }
         }

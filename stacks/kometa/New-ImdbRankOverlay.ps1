@@ -1,6 +1,9 @@
 #Requires -Version 7.0
 <#
-  New-ImdbRankOverlay.ps1  -  v1.0  (2026-11-05).
+  New-ImdbRankOverlay.ps1  -  v1.1  (2026-11-29).
+  v1.1: one overlay block for each rank. Two Plex entries of one title made a
+  duplicate YAML key, and Kometa rejected the full file of that library.
+
   IMDb Top 250 position on the rating badge. It is a request of the operator.
   For a title in the IMDb Top 250 the badge shows three lines:
       250      (the Kometa "Top" logo)
@@ -153,13 +156,17 @@ foreach ($libName in ($LibraryCharts.Keys | Sort-Object)) {
         [void]$sb.AppendLine("      addon_offset: $AddonOffset")
         [void]$sb.AppendLine('      addon_position: top')
         foreach ($b in ($items | Group-Object { ($_.Builder -split ':')[0] })) {
-            [void]$sb.AppendLine("    $($b.Name): $(($b.Group | ForEach-Object { ($_.Builder -split ':\s*')[1] }) -join ', ')")
+            [void]$sb.AppendLine("    $($b.Name): $(($b.Group | ForEach-Object { ($_.Builder -split ':\s*')[1] } | Select-Object -Unique) -join ', ')")
         }
-        # One position text for each title. Transparent box with the width of
+        # One position text for each rank. Transparent box with the width of
         # the badge content: the text is in the center of the badge.
-        foreach ($i in ($items | Sort-Object Rank)) {
+        # One title can have two or more Plex entries (two versions or two
+        # editions). Make one block for each rank: a duplicate YAML key makes
+        # Kometa reject the full file, and the run still ends with "ok".
+        foreach ($r in ($items | Group-Object Rank | Sort-Object { [int]$_.Name })) {
+            $i = $r.Group[0]
             [void]$sb.AppendLine("  imdb_rank_$($i.Rank):")
-            [void]$sb.AppendLine("    # $($i.Title) ($($i.Imdb))")
+            [void]$sb.AppendLine("    # $(($r.Group.Title | Select-Object -Unique) -join ' | ') ($($i.Imdb))")
             [void]$sb.AppendLine('    ignore_blank_results: true')
             [void]$sb.AppendLine('    overlay:')
             [void]$sb.AppendLine("      name: 'text(#$($i.Rank))'")
@@ -174,7 +181,11 @@ foreach ($libName in ($LibraryCharts.Keys | Sort-Object)) {
             [void]$sb.AppendLine('      back_width: 160')
             [void]$sb.AppendLine("      back_height: $RankBoxHeight")
             [void]$sb.AppendLine('      back_padding: 0')
-            [void]$sb.AppendLine("    $($i.Builder)")
+            # The entries of one title can have different ID types. Write one
+            # line for each builder type, with each ID one time.
+            foreach ($b in ($r.Group | Group-Object { ($_.Builder -split ':')[0] })) {
+                [void]$sb.AppendLine("    $($b.Name): $(($b.Group | ForEach-Object { ($_.Builder -split ':\s*')[1] } | Select-Object -Unique) -join ', ')")
+            }
         }
     }
     $files.Add([pscustomobject]@{ Name = "imdb-rank-$slug.yml"; Text = $sb.ToString() })

@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Invoke-KometaRun.ps1  -  v1.4  (2026-11-05).
+  Invoke-KometaRun.ps1  -  v1.5  (2026-11-29).
   The ONLY place from which Kometa starts automatically. It is an exception to
   the "Regola numero uno" (rule number one) that the operator authorized (refer
   to the CLAUDE.md of the repo). The Scheduled Tasks start it through
@@ -12,7 +12,8 @@
   exits immediately. The Quick request stays in the file and the watcher sends
   it again.
   Log: filtered output (no lines with token/apikey) in $RunLogDir, summary
-  in kometa-runs.ndjson, Telegram only if the run fails.
+  in kometa-runs.ndjson. Telegram if the run fails, and for new problems in
+  the log of a successful run (v1.5).
 
   v1.1 - version: MAJOR $PinnedMajor locked, minor/patch automatic.
   Only in Full mode (or -UpdateOnly) it reads the highest tag v<major>.x.y
@@ -33,7 +34,7 @@
   v1.3 (2026-09-28) - cascading IT flag on TV series/Anime. Before Kometa it
   starts New-ItaOverlay.ps1 (only Plex API reads, no container, ~4 s). It does
   this in Full and in the Quick runs that touch TV series or Anime. Thus a newly
-  imported episode updates "IT A" / "IT S.." immediately. If it fails: Telegram,
+  imported episode updates "IT" / "IT S.." immediately. If it fails: Telegram,
   and Kometa uses the files of the previous run.
 
   v1.4 (2026-11-05) - IMDb Top 250 position ("#32") in the rating badge. Before
@@ -41,6 +42,11 @@
   reads, no container, a few seconds). It does this in Full and in each Quick
   run: all four libraries have the badge. If it fails: Telegram, and Kometa
   uses the files of the previous run.
+
+  v1.5 (2026-11-29) - alert for problems that keep exit 0. After a successful
+  run, Get-KometaLogIssue.ps1 reads the log: rejected YAML files and titles
+  with an unsupported Plex agent. Telegram gets only the new problems. The
+  known ones are in kometa-known-issues.json in $RunLogDir.
 
   Made with Claude Code (Anthropic).
 #>
@@ -61,6 +67,7 @@ $Image        = 'kometateam/kometa'
 $PinnedMajor  = 2
 $DefaultTag   = 'v2.5.2'     # the same as the default in docker-compose.yml
 $VersionFile  = Join-Path $RunLogDir 'kometa-version.json'
+$IssueStateFile = Join-Path $RunLogDir 'kometa-known-issues.json'
 $UmtkStackDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'umtk'
 $UmtkConfig   = 'S:\docker-appdata\umtk\config\config.yml'
 
@@ -195,6 +202,47 @@ function Invoke-RankOverlay {
     return @{ rankStatus = $(if ($code -eq 0) { 'ok' } else { 'error' }); rankDurationSec = $dur; rankLog = $rankLog; rankTelegram = $tg }
 }
 
+function Invoke-LogIssueAlert([string]$LogPath) {
+    # Sends a Telegram alert for each NEW problem in the log of a successful
+    # run (refer to Get-KometaLogIssue.ps1). It never throws exceptions.
+    try {
+        $found = @(& (Join-Path $StackDir 'Get-KometaLogIssue.ps1') -LogPath $LogPath)
+        $known = @()
+        if (Test-Path -LiteralPath $IssueStateFile) {
+            $known = @((Get-Content -LiteralPath $IssueStateFile -Raw | ConvertFrom-Json).keys | Where-Object { $_ })
+        }
+        $new = @($found | Where-Object { $_.Key -notin $known })
+
+        $tg = $null
+        if ($new.Count -gt 0) {
+            $text = "`u{26A0} `u{1F5A5} ARCADE `u{00B7} `u{1F3AC} Kometa ($Mode)`nRun ok, ma con problemi nuovi nel log:"
+            $yaml = @($new | Where-Object Kind -eq 'yaml' | ForEach-Object Name)
+            if ($yaml) { $text += "`n`u{2022} File scartati da Kometa: $($yaml -join ', ')" }
+            $agent = @($new | Where-Object Kind -eq 'agent' | ForEach-Object Name | Sort-Object)
+            if ($agent) {
+                $shown = @($agent | Select-Object -First 15) -join ', '
+                if ($agent.Count -gt 15) { $shown += " e altri $($agent.Count - 15)" }
+                $text += "`n`u{2022} Titoli non mappati, agent Plex non supportato ($($agent.Count)): $shown"
+            }
+            $tg = Send-Telegram "$text`nLog: $LogPath"
+        }
+
+        # Save only if no alert was necessary or the alert was sent. If not, the
+        # next run sends it again. A Full run reads all the libraries: its list
+        # replaces the old one, thus a problem that comes back is new again. A
+        # Quick run reads only some libraries: it can only add.
+        if (-not $tg -or $tg -eq 'ok') {
+            $keys = @($found | ForEach-Object Key)
+            if ($Mode -ne 'Full') { $keys = @($known) + $keys }
+            @{ keys = @($keys | Sort-Object -Unique) } | ConvertTo-Json |
+                Set-Content -LiteralPath $IssueStateFile -Encoding UTF8
+        }
+        return @{ issueCount = $found.Count; issueNew = $new.Count; issueTelegram = $tg }
+    } catch {
+        return @{ issueCheckError = $_.Exception.Message }
+    }
+}
+
 function Read-RequestedLibraries {
     if (-not (Test-Path -LiteralPath $RequestFile)) { return @() }
     try { return @((Get-Content -LiteralPath $RequestFile -Raw | ConvertFrom-Json).libraries | Where-Object { $_ }) }
@@ -260,6 +308,10 @@ try {
         }
     }
 
+    # A failed run already sends its own alert.
+    $issues = $null
+    if ($exitCode -eq 0) { $issues = Invoke-LogIssueAlert $runLog }
+
     $telegram = $null
     if ($exitCode -ne 0) {
         if ($Mode -eq 'Quick') {
@@ -282,6 +334,7 @@ try {
     if ($tssk) { foreach ($k in $tssk.Keys) { $summary[$k] = $tssk[$k] } }
     if ($ita)  { foreach ($k in $ita.Keys)  { $summary[$k] = $ita[$k] } }
     if ($rank) { foreach ($k in $rank.Keys) { $summary[$k] = $rank[$k] } }
+    if ($issues) { foreach ($k in $issues.Keys) { $summary[$k] = $issues[$k] } }
     Write-Summary $summary
 
     Get-ChildItem -LiteralPath $RunLogDir -Filter '*.log' | Sort-Object LastWriteTime -Descending |
