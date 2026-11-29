@@ -122,6 +122,13 @@
                 basic_auth {
                         import /config/spoolman-basic-auth.txt
                 }
+                # The browser must not keep the page of Spoolman. Spoolman sends no
+                # Cache-Control, so Brave on Android used the stored page with no request.
+                # Then basic_auth showed no prompt, all API calls got 401 and Brave closed.
+                # The API and the versioned static files keep their own cache rules.
+                # PROBLEMI-E-SOLUZIONI.md §10.8.
+                @spoolman_page not path /api/* /_app/immutable/*
+                header @spoolman_page Cache-Control "no-store"
                 reverse_proxy 198.51.100.20:7912
         }
 
