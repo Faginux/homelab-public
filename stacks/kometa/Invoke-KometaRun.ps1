@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Invoke-KometaRun.ps1  -  v1.5  (2026-11-29).
+  Invoke-KometaRun.ps1  -  v1.6  (2026-11-29).
   The ONLY place from which Kometa starts automatically. It is an exception to
   the "Regola numero uno" (rule number one) that the operator authorized (refer
   to the CLAUDE.md of the repo). The Scheduled Tasks start it through
@@ -47,6 +47,10 @@
   run, Get-KometaLogIssue.ps1 reads the log: rejected YAML files and titles
   with an unsupported Plex agent. Telegram gets only the new problems. The
   known ones are in kometa-known-issues.json in $RunLogDir.
+
+  v1.6 (2026-11-29) - the log check does not fail silently. If it fails,
+  Telegram gets an alert at each run. If kometa-known-issues.json is damaged,
+  the check uses an empty list, reports it and writes a good file again.
 
   Made with Claude Code (Anthropic).
 #>
@@ -207,15 +211,21 @@ function Invoke-LogIssueAlert([string]$LogPath) {
     # run (refer to Get-KometaLogIssue.ps1). It never throws exceptions.
     try {
         $found = @(& (Join-Path $StackDir 'Get-KometaLogIssue.ps1') -LogPath $LogPath)
+        # A damaged list must not stop the check for all the next runs. Use an
+        # empty list, tell the operator and write a good file again.
         $known = @()
+        $stateError = $null
         if (Test-Path -LiteralPath $IssueStateFile) {
-            $known = @((Get-Content -LiteralPath $IssueStateFile -Raw | ConvertFrom-Json).keys | Where-Object { $_ })
+            try {
+                $known = @((Get-Content -LiteralPath $IssueStateFile -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).keys | Where-Object { $_ })
+            } catch { $stateError = $_.Exception.Message }
         }
         $new = @($found | Where-Object { $_.Key -notin $known })
 
         $tg = $null
-        if ($new.Count -gt 0) {
-            $text = "`u{26A0} `u{1F5A5} ARCADE `u{00B7} `u{1F3AC} Kometa ($Mode)`nRun ok, ma con problemi nuovi nel log:"
+        if ($new.Count -gt 0 -or $stateError) {
+            $text = "`u{26A0} `u{1F5A5} ARCADE `u{00B7} `u{1F3AC} Kometa ($Mode)`nRun ok, ma con problemi nel log:"
+            if ($stateError) { $text += "`n`u{2022} Memoria degli avvisi illeggibile: la ricreo, alcuni avvisi possono ripetersi." }
             $yaml = @($new | Where-Object Kind -eq 'yaml' | ForEach-Object Name)
             if ($yaml) { $text += "`n`u{2022} File scartati da Kometa: $($yaml -join ', ')" }
             $agent = @($new | Where-Object Kind -eq 'agent' | ForEach-Object Name | Sort-Object)
@@ -234,12 +244,17 @@ function Invoke-LogIssueAlert([string]$LogPath) {
         if (-not $tg -or $tg -eq 'ok') {
             $keys = @($found | ForEach-Object Key)
             if ($Mode -ne 'Full') { $keys = @($known) + $keys }
+            # -ErrorAction Stop: without it, a write error does not go to catch.
             @{ keys = @($keys | Sort-Object -Unique) } | ConvertTo-Json |
-                Set-Content -LiteralPath $IssueStateFile -Encoding UTF8
+                Set-Content -LiteralPath $IssueStateFile -Encoding UTF8 -ErrorAction Stop
         }
-        return @{ issueCount = $found.Count; issueNew = $new.Count; issueTelegram = $tg }
+        return @{ issueCount = $found.Count; issueNew = $new.Count; issueTelegram = $tg; issueStateError = $stateError }
     } catch {
-        return @{ issueCheckError = $_.Exception.Message }
+        # A check that fails without an alert looks the same as a clean run.
+        # Send an alert at each run until the fault is gone.
+        $message = $_.Exception.Message
+        $tg = Send-Telegram ("`u{26A0} `u{1F5A5} ARCADE `u{00B7} `u{1F3AC} Kometa ($Mode)`nRun ok, ma il controllo del log e' FALLITO: i guasti silenziosi non vengono segnalati.`nErrore: $message`nLog: $LogPath")
+        return @{ issueCheckError = $message; issueTelegram = $tg }
     }
 }
 
