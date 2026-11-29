@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Invoke-KometaRun.ps1  -  v1.6  (2026-11-29).
+  Invoke-KometaRun.ps1  -  v1.7  (2026-11-29).
   The ONLY place from which Kometa starts automatically. It is an exception to
   the "Regola numero uno" (rule number one) that the operator authorized (refer
   to the CLAUDE.md of the repo). The Scheduled Tasks start it through
@@ -51,6 +51,9 @@
   v1.6 (2026-11-29) - the log check does not fail silently. If it fails,
   Telegram gets an alert at each run. If kometa-known-issues.json is damaged,
   the check uses an empty list, reports it and writes a good file again.
+
+  v1.7 (2026-11-29) - New-ItaOverlay.ps1 now runs in each Quick run, also for
+  the movie libraries (ita-movies.yml).
 
   Made with Claude Code (Anthropic).
 #>
@@ -285,7 +288,8 @@ try {
         # the request is "taken": if the run fails, I put it back (below)
         Remove-Item -LiteralPath $RequestFile -ErrorAction SilentlyContinue
         $kometaArgs = @('--run-libraries', ($libraries -join '|'), '--overlays-only')
-        if ($libraries | Where-Object { $_ -in 'Serie TV', 'Anime' }) { $ita = Invoke-ItaOverlay }
+        # All four libraries use a generated IT file.
+        $ita = Invoke-ItaOverlay
         $rank = Invoke-RankOverlay
     } else {
         $kometaArgs = @('--run')
