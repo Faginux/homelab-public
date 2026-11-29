@@ -1,6 +1,10 @@
 #Requires -Version 7.0
 <#
-  New-ItaOverlay.ps1  -  v1.0  (2026-09-28).
+  New-ItaOverlay.ps1  -  v1.1  (2026-11-29).
+  v1.1: series with a Plex NFO agent GUID also get a plex_search builder
+  (exact title and year). Kometa v2.5.5 cannot map them by TVDB or TMDB ID
+  (Kometa issue #3879, the fix is only in the nightly branch).
+
   "Cascading" Italian flag for TV series and Anime. It is a request of the operator:
     - SERIES poster:    "IT A"      all the episodes of all the seasons
                                      have Italian audio.
@@ -99,6 +103,10 @@ foreach ($libName in $Libraries) {
         $ids = @($d.Guid | ForEach-Object { $_.id })
         $guidMap[[string]$d.ratingKey] = [pscustomobject]@{
             Title = $d.title
+            # GetAttribute is case-sensitive: it reads the "guid" attribute only,
+            # not the "Guid" child elements above.
+            Year    = $d.GetAttribute('year')
+            ByTitle = $d.GetAttribute('guid') -like 'tv.plex.agents.nfo.series://*'
             Tvdb  = ($ids | Where-Object { $_ -like 'tvdb://*' } | Select-Object -First 1) -replace '^tvdb://'
             Tmdb  = ($ids | Where-Object { $_ -like 'tmdb://*' } | Select-Object -First 1) -replace '^tmdb://'
         }
@@ -114,12 +122,12 @@ foreach ($libName in $Libraries) {
         }
         if ($full.Count -eq 0) { continue }
         $info = $guidMap[[string]$g.Name]
-        if (-not $info -or (-not $info.Tvdb -and -not $info.Tmdb)) { continue }
+        if (-not $info -or (-not $info.ByTitle -and -not $info.Tvdb -and -not $info.Tmdb)) { continue }
         $label = if ($full.Count -eq $seasonCount) { 'IT A' } else {
             $r = Format-SeasonRange $full
             if ($r.Length -le $MaxSeasonText) { "IT S$r" } else { 'IT S' }
         }
-        $shows.Add([pscustomobject]@{ Library = $libName; Title = $info.Title; Label = $label; Tvdb = $info.Tvdb; Tmdb = $info.Tmdb; FullSeasons = ($full | Sort-Object) -join ',' })
+        $shows.Add([pscustomobject]@{ Library = $libName; Title = $info.Title; Label = $label; Tvdb = $info.Tvdb; Tmdb = $info.Tmdb; Year = $info.Year; ByTitle = $info.ByTitle; FullSeasons = ($full | Sort-Object) -join ',' })
     }
 }
 
@@ -141,6 +149,20 @@ foreach ($grp in ($shows | Group-Object Label | Sort-Object Name)) {
     [void]$sb.AppendLine('    ignore_blank_results: true')
     if ($tvdb) { [void]$sb.AppendLine("    tvdb_show: $($tvdb -join ', ')") }
     if ($tmdb) { [void]$sb.AppendLine("    tmdb_show: $($tmdb -join ', ')") }
+
+    # Kometa v2.5.5 cannot map a series that has a Plex NFO agent GUID. Thus
+    # tvdb_show and tmdb_show do not find it. For these series, also search by
+    # exact title and year. Kometa adds the results of all the builders.
+    $byTitle = @($grp.Group | Where-Object ByTitle | Sort-Object Title, Year -Unique)
+    if ($byTitle) {
+        [void]$sb.AppendLine('    plex_search:')
+        [void]$sb.AppendLine('      any:')
+        [void]$sb.AppendLine('        all:')
+        foreach ($s in $byTitle) {
+            [void]$sb.AppendLine("          - title.is: '$($s.Title -replace "'", "''")'")
+            if ($s.Year) { [void]$sb.AppendLine("            year: $($s.Year)") }
+        }
+    }
 }
 
 # --- ita-season.yml: native Kometa filter, all the episodes of the season ---
