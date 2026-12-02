@@ -64,6 +64,15 @@ pre-tool-guard and the classifier of Claude Code read shell commands. They do no
 an API call. Thus, on this path, only the **Regola numero uno** (rule number one) stops a change.
 Claude runs Deploy, Destroy, Delete and the container actions only with the confirmation of Faginux.
 
+## Exception: the weekly update task (2026-12-02)
+
+One path can do actions without a new confirmation: the Scheduled Task
+`Docker e Container Update (V4)` in AGGIORNA mode, through
+`tools/claude-ops/Invoke-ClaudeOps.ps1 -Execute` only. That script allows only PullStack,
+DeployStack and RestartStack of one service in an approved list, with an automatic rollback.
+The task cannot call this script (`Invoke-KomodoApi.ps1`) directly: its permissions deny it.
+The rule and its limits are in `CLAUDE.md` (Regola numero uno) and in `PLAN-CLAUDE-OPS.md`.
+
 ## Credentials
 
 The credentials are in `%USERPROFILE%\.config\komodo-claude\credentials.json`. The file contains
