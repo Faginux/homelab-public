@@ -21,8 +21,12 @@ const (
 	fileSuffix = ".jsonl"
 )
 
-// Only the files of this package have this name. Prune removes nothing else.
-var fileName = regexp.MustCompile(`^audit-(\d{4}-\d{2}-\d{2})\.jsonl$`)
+// Only audit records and NSSM-rotated Ollama server logs match these patterns.
+// Prune removes nothing else.
+var (
+	fileName      = regexp.MustCompile(`^audit-(\d{4}-\d{2}-\d{2})\.jsonl$`)
+	serverLogName = regexp.MustCompile(`^server-(\d{4})(\d{2})(\d{2})T\d{6}\.\d{3}\.log$`)
+)
 
 // Input identifies one input file of a call.
 type Input struct {
@@ -92,10 +96,10 @@ func (l *Log) Write(entry Entry) error {
 	return nil
 }
 
-// Prune removes the audit files that are older than the retention time. It
-// returns the number of removed files.
+// Prune removes audit files and NSSM-rotated Ollama server logs that are older
+// than the retention time. It returns the number of removed files.
 func (l *Log) Prune() (int, error) {
-	files, err := listFiles(l.dir)
+	files, err := listPrunableFiles(l.dir)
 	if err != nil {
 		return 0, err
 	}
@@ -171,6 +175,41 @@ func listFiles(dir string) ([]datedFile, error) {
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].day.Before(files[j].day) })
 	return files, nil
+}
+
+func listPrunableFiles(dir string) ([]datedFile, error) {
+	items, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("audit: list directory: %w", err)
+	}
+	var files []datedFile
+	for _, item := range items {
+		if !item.Type().IsRegular() {
+			continue
+		}
+		day, ok := parsePrunableDay(item.Name())
+		if !ok {
+			continue
+		}
+		files = append(files, datedFile{path: filepath.Join(dir, item.Name()), day: day})
+	}
+	sort.Slice(files, func(i, j int) bool { return files[i].day.Before(files[j].day) })
+	return files, nil
+}
+
+func parsePrunableDay(name string) (time.Time, bool) {
+	if match := fileName.FindStringSubmatch(name); match != nil {
+		day, err := time.Parse(dayLayout, match[1])
+		return day, err == nil
+	}
+	if match := serverLogName.FindStringSubmatch(name); match != nil {
+		day, err := time.Parse(dayLayout, match[1]+"-"+match[2]+"-"+match[3])
+		return day, err == nil
+	}
+	return time.Time{}, false
 }
 
 func readFile(path string) ([]Entry, error) {

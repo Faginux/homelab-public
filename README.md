@@ -59,7 +59,7 @@ the public IP address of the home. It also runs gitleaks and checks the syntax o
 - **Language.** The documents and the comments are written in simplified technical English, with
   the rules of ASD-STE100. The notifications and the messages of the scripts (Telegram, logs, errors)
   are in Italian. They are the output of the tools, not the documentation.
-- **Private notes.** Some files name other documents, for example `PIANO-*.md` or
+- **Private notes.** Some files name other documents, for example `PIANO-*.md`, `PLAN-*.md` or
   `PROBLEMI-E-SOLUZIONI.md`. These documents are private notes. They are not in this repo.
 - **No real secrets.** Each stack has a `.env.example` file with dummy values. The real `.env`
   files are never committed. The compose files read them from the host.

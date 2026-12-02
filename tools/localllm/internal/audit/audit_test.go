@@ -117,24 +117,34 @@ func TestEntryHasNoContentField(t *testing.T) {
 func TestPrune(t *testing.T) {
 	dir := t.TempDir()
 	files := map[string]bool{ // name -> stays after the prune
-		"audit-2026-10-15.jsonl":  false,
-		"audit-2026-10-16.jsonl":  true, // exactly 30 days before the current day
-		"audit-2026-11-15.jsonl":  true,
-		"audit-2025-01-01.jsonl":  false,
-		"server.log":              true,
-		"server-1.log":            true,
-		"audit-notes.jsonl":       true,
-		"audit-2026-10-01.txt":    true,
-		"xaudit-2026-10-01.jsonl": true,
+		"audit-2026-10-15.jsonl":         false,
+		"audit-2026-10-16.jsonl":         true, // exactly 30 days before the current day
+		"audit-2026-11-15.jsonl":         true,
+		"audit-2025-01-01.jsonl":         false,
+		"server-20261015T085553.015.log": false,
+		"server-20261016T085553.015.log": true, // exactly 30 days before the current day
+		"server-20261115T093704.916.log": true,
+		"server.log":                     true,
+		"server-1.log":                   true,
+		"audit-notes.jsonl":              true,
+		"audit-2026-10-01.txt":           true,
+		"xaudit-2026-10-01.jsonl":        true,
 	}
 	for name := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte("{}\n"), 0o644); err != nil {
+		content := []byte("{}\n")
+		if strings.HasPrefix(name, "server") {
+			// Server logs are plain text, not JSONL. Read must ignore them.
+			content = []byte("level=INFO msg=ready\n")
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), content, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	// A directory with the name of an audit file is not an audit file.
-	if err := os.Mkdir(filepath.Join(dir, "audit-2026-01-01.jsonl"), 0o755); err != nil {
-		t.Fatal(err)
+	// Directories with matching names are not log files.
+	for _, dirName := range []string{"audit-2026-01-01.jsonl", "server-20260101T000000.000.log"} {
+		if err := os.Mkdir(filepath.Join(dir, dirName), 0o755); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	log := New(dir, 30)
@@ -143,8 +153,8 @@ func TestPrune(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Prune: %v", err)
 	}
-	if removed != 2 {
-		t.Errorf("Prune removed %d files, want 2", removed)
+	if removed != 3 {
+		t.Errorf("Prune removed %d files, want 3", removed)
 	}
 	for name, stays := range files {
 		_, err := os.Stat(filepath.Join(dir, name))
@@ -152,8 +162,17 @@ func TestPrune(t *testing.T) {
 			t.Errorf("%s: exists = %v, want %v", name, exists, stays)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(dir, "audit-2026-01-01.jsonl")); err != nil {
-		t.Error("Prune removed a directory")
+	for _, dirName := range []string{"audit-2026-01-01.jsonl", "server-20260101T000000.000.log"} {
+		if _, err := os.Stat(filepath.Join(dir, dirName)); err != nil {
+			t.Errorf("Prune removed directory %s", dirName)
+		}
+	}
+	entries, err := Read(dir, time.Time{})
+	if err != nil {
+		t.Fatalf("Read with server logs present: %v", err)
+	}
+	if len(entries) != 2 {
+		t.Errorf("Read returned %d records, want 2", len(entries))
 	}
 }
 

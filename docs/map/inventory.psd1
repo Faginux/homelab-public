@@ -273,6 +273,9 @@
         @{ Id = 'tmm'; Name = 'tinyMediaManager'; Host = 'arcade'; Kind = 'baremetal'
            Role = 'Metadata of films and series: NFO and artwork. Radarr and Sonarr start it through its HTTP API (tmm-trigger.ps1).'
            Note = 'Scripts in S:\Scripts\Tmm (not in the repo). Read KOMETA-CONFIG.md.' }
+        @{ Id = 'ollama'; Name = 'Ollama'; Host = 'arcade'; Kind = 'baremetal'
+           Endpoint = '127.0.0.1:11434'
+           Note = 'Local LLM engine (NSSM service under LocalService, loopback only, no cloud). Bridge: tools/localllm.' }
 
         # --- ARCADE: Scheduled Tasks of the media pipeline (page Media) ---
         @{ Id = 'task-tmm-watcher'; Name = 'TMM-Plex-Watcher'; Host = 'arcade'; Kind = 'task'; TaskName = 'TMM-Plex-Watcher'
