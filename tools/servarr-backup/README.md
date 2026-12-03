@@ -76,7 +76,12 @@ Unregister-ScheduledTask -TaskName Servarr-Backup -Confirm:$false
 
 ## New ISO
 
-The payload of the ISO gets this folder, and `bootstrap.ps1` registers the task with
-`-Disabled`. On a new system, a run before the restore can write new empty settings (for example
-a new `qBittorrent.ini`) over the good copies. Faginux turns the task on after the restore. Claude
-does this part in the session of 2026-12-02 (tracker, `pc-e-media`, item "ISO: backups").
+The payload of the ISO has the three scripts in `C:\Setup\servarr-backup` (checklist step 05.2).
+The phase `Backup` of `bootstrap.ps1` registers the task from there with `-Disabled`. On a new
+system, a run before the restore can write new empty settings (for example a new
+`qBittorrent.ini`) over the good copies.
+
+After the restore, Faginux runs `Register-ServarrBackupTask.ps1` again from
+`S:\github\homelab\tools\servarr-backup`, without `-Disabled`. This turns the task on and moves
+its action to the repo copy. The file `LEGGIMI-ripristino.txt` on the Desktop of the new system
+gives the command.
