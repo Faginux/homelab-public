@@ -151,7 +151,7 @@ function Resolve-CompatVerdict {
     }
     if ($Latest -gt $Installed) {
         return [pscustomobject]@{ Case = 'SafeToUpdate'; Notify = $true; Text =
-            "`u{2705} $Header`nqbit_manage supporta qBittorrent $Latest (installata: $Installed).`nPuoi aggiornare: winget upgrade --id qBittorrent.qBittorrent (il pin resta e salta solo upgrade --all)." }
+            "`u{2705} $Header`nqbit_manage supporta qBittorrent $Latest (installata: $Installed).`nPuoi aggiornare:`n1. chiudi qBittorrent (icona nella tray, Esci): con l'app aperta l'installer non sostituisce l'exe e non da' errori`n2. winget upgrade --id qBittorrent.qBittorrent (il pin resta e salta solo upgrade --all)" }
     }
     return [pscustomobject]@{ Case = 'Ok'; Notify = $false; Text = $null }
 }
