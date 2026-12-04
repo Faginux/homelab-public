@@ -8,6 +8,8 @@
     ARCADE starts at these times (checked on 2026-10-15).
     Use -WhatIf to see the task without a change. Run it again to update the task.
 
+    -Disabled registers the task turned off.
+
 .EXAMPLE
     pwsh -NoProfile -File .\Register-GlancesLhmUpdateCheck.ps1 -WhatIf
 #>
@@ -16,12 +18,15 @@ param(
     [string]$TaskName = 'Glances-LhmUpdateCheck',
 
     # Write the full name: the bare name is also the name of the computer.
-    [string]$UserName = 'ARCADE\arcade',
+    [string]$UserName = ('{0}\{1}' -f $env:COMPUTERNAME, $env:USERNAME),
 
     [ValidatePattern('^\d{2}:\d{2}$')]
     [string]$FirstRun = '00:07',
 
-    [int]$EveryHours = 6
+    [int]$EveryHours = 6,
+
+    # Register the task turned off (restore of a new system, PLAN-PRE-REINSTALL-EXPORT.md).
+    [switch]$Disabled
 )
 
 Set-StrictMode -Version Latest
@@ -42,11 +47,13 @@ $trigger.StartBoundary = $firstStart.ToString('s')
 $principal = New-ScheduledTaskPrincipal -UserId $UserName -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) `
     -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+if ($Disabled) { $settings.Enabled = $false }
 
 Write-Host "Task:     $TaskName"
 Write-Host "User:     $UserName (limited)"
 Write-Host "Schedule: from $FirstRun, every $EveryHours hours"
 Write-Host "Action:   wscript.exe `"$launcher`""
+Write-Host "Enabled:  $(-not $Disabled)"
 
 if ($PSCmdlet.ShouldProcess($TaskName, 'Register the Scheduled Task')) {
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal `

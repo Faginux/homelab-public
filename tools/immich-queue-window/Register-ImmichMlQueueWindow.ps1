@@ -14,6 +14,8 @@
     (see tools/scheduled-task-local-time).
     Use -WhatIf to see the task without a change. Run it again to update the task.
 
+    -Disabled registers the task turned off.
+
 .EXAMPLE
     pwsh -NoProfile -File .\Register-ImmichMlQueueWindow.ps1 -WhatIf
 #>
@@ -22,11 +24,14 @@ param(
     [string]$TaskName = 'Immich-MlQueueWindow',
 
     # Write the full name: the bare name is also the name of the computer.
-    [string]$UserName = 'ARCADE\arcade',
+    [string]$UserName = ('{0}\{1}' -f $env:COMPUTERNAME, $env:USERNAME),
 
     # Keep these times equal to DayStart and DayEnd in the settings file.
     [ValidatePattern('^\d{2}:\d{2}$')]
-    [string[]]$RunAt = @('07:30', '22:30')
+    [string[]]$RunAt = @('07:30', '22:30'),
+
+    # Register the task turned off (restore of a new system, PLAN-PRE-REINSTALL-EXPORT.md).
+    [switch]$Disabled
 )
 
 Set-StrictMode -Version Latest
@@ -49,12 +54,14 @@ $principal = New-ScheduledTaskPrincipal -UserId $UserName -LogonType Interactive
 # 5 minutes: the script tries 3 times, with 60 s between the tries.
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) `
     -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+if ($Disabled) { $settings.Enabled = $false }
 
 "Task:     $TaskName"
 "User:     $UserName (limited)"
 # Member access, not ForEach-Object: with -WhatIf, ForEach-Object asks ShouldProcess for each value.
 "Schedule: daily at $($RunAt -join ' and ') (start $($triggers.StartBoundary -join ', '))"
 "Action:   wscript.exe `"$launcher`""
+"Enabled:  $(-not $Disabled)"
 
 if ($PSCmdlet.ShouldProcess($TaskName, 'Register the Scheduled Task')) {
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Principal $principal `
