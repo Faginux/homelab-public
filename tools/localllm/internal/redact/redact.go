@@ -47,45 +47,97 @@ type rule struct {
 	class string
 	re    *regexp.Regexp
 	group int
+	// skip is optional. When it returns true for the full match and the
+	// value, the rule keeps the text. The regexp package has no lookahead,
+	// so a rule uses skip to exclude a form of the value.
+	skip func(match, value string) bool
+}
+
+var (
+	userGroupID   = regexp.MustCompile(`(?:^|\D)\d+:\d+$`)
+	driveLetter   = regexp.MustCompile(`^[A-Za-z]:(?:[\\/]|$)`)
+	portMapping   = regexp.MustCompile(`^\d+(?::\d+)*(?:/(?:tcp|udp))?$`)
+	addressToPort = regexp.MustCompile(`^[\d.]+(?::\d+)+$`)
+)
+
+// isUserGroupID is true for the full match "-u 1000:1000".
+func isUserGroupID(match, _ string) bool {
+	return userGroupID.MatchString(match)
+}
+
+// isPathOrPort is true when the value of a -p flag looks like a path or a
+// port mapping. In compact JSON the value can end with the JSON syntax
+// ("}), so the check ignores these characters at the end.
+func isPathOrPort(_, value string) bool {
+	value = strings.Trim(value, `"'`)
+	value = strings.TrimRight(value, `"'}],\`)
+	if value == "" {
+		return false
+	}
+	switch value[0] {
+	case '/', '~', '.', '\\', '$':
+		return true
+	}
+	// A value with a slash inside is not skipped: base64 passwords have
+	// slashes. The rules remove more text when they are not sure.
+	return driveLetter.MatchString(value) ||
+		portMapping.MatchString(value) ||
+		addressToPort.MatchString(value)
 }
 
 // The sequence matters. The rules for a specific token format run first, so
 // the marker shows the real class. The general rules for name and value run
 // last and skip a value that is already a marker.
 var rules = []rule{
-	{ClassPEM, regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----`), 0},
+	{ClassPEM, regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----`), 0, nil},
 	// A block with no END line, for example in a log line that was cut.
-	{ClassPEM, regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----[A-Za-z0-9+/=\s\\]*`), 0},
-	{ClassJWT, regexp.MustCompile(`eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*`), 0},
-	{ClassAgeKey, regexp.MustCompile(`AGE-SECRET-KEY-1[A-Za-z0-9]+`), 0},
-	{ClassGitHubToken, regexp.MustCompile(`gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}`), 0},
+	{ClassPEM, regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z ]*-----[A-Za-z0-9+/=\s\\]*`), 0, nil},
+	{ClassJWT, regexp.MustCompile(`eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*`), 0, nil},
+	{ClassAgeKey, regexp.MustCompile(`AGE-SECRET-KEY-1[A-Za-z0-9]+`), 0, nil},
+	{ClassGitHubToken, regexp.MustCompile(`gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}`), 0, nil},
 	// No word boundary on the left: in an API URL the token follows the
 	// letters "bot" directly.
-	{ClassTelegramBot, regexp.MustCompile(`[0-9]{8,10}:[A-Za-z0-9_-]{35,}`), 0},
-	{ClassTailscaleKey, regexp.MustCompile(`tskey-[a-z]+-[A-Za-z0-9-]{10,}`), 0},
+	{ClassTelegramBot, regexp.MustCompile(`[0-9]{8,10}:[A-Za-z0-9_-]{35,}`), 0, nil},
+	{ClassTailscaleKey, regexp.MustCompile(`tskey-[a-z]+-[A-Za-z0-9-]{10,}`), 0, nil},
 	// crypt-style hashes (htpasswd, bcrypt, argon2). A compose file writes
 	// each dollar sign two times.
-	{ClassPasswordHash, regexp.MustCompile(`\${1,2}(?:apr1|2[aby]|5|6|argon2(?:id|i|d))\${1,2}[A-Za-z0-9./$=,+-]{8,}`), 0},
+	{ClassPasswordHash, regexp.MustCompile(`\${1,2}(?:apr1|2[aby]|5|6|argon2(?:id|i|d))\${1,2}[A-Za-z0-9./$=,+-]{8,}`), 0, nil},
 
-	{ClassAuthHeader, regexp.MustCompile(`(?i)(\bauthorization\\?["']?[ \t]*[:=][ \t]*\\?["']?(?:(?:bearer|basic|token|digest)[ \t]+)?)([^\s"'\\,;]+)`), 2},
-	{ClassBearer, regexp.MustCompile(`(?i)(\bbearer[ \t]+)([A-Za-z0-9._~+/=-]{20,})`), 2},
-	{ClassURLUserinfo, regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://[^\s/:@]+:)([^\s/@]+)(@)`), 2},
+	{ClassAuthHeader, regexp.MustCompile(`(?i)(\bauthorization\\?["']?[ \t]*[:=][ \t]*\\?["']?(?:(?:bearer|basic|token|digest)[ \t]+)?)([^\s"'\\,;]+)`), 2, nil},
+	{ClassBearer, regexp.MustCompile(`(?i)(\bbearer[ \t]+)([A-Za-z0-9._~+/=-]{20,})`), 2, nil},
+	{ClassURLUserinfo, regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://[^\s/:@]+:)([^\s/@]+)(@)`), 2, nil},
 
 	// JSON inside a JSON string: the quotes have a backslash.
-	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `\\"[ \t]*[:=][ \t]*\\")([^"\\\r\n]+)(\\")`), 2},
-	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `["']?[ \t]*[:=][ \t]*")((?:[^"\\\r\n]|\\.)+)(")`), 2},
-	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `["']?[ \t]*[:=][ \t]*')([^'\r\n]+)(')`), 2},
+	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `\\"[ \t]*[:=][ \t]*\\")([^"\\\r\n]+)(\\")`), 2, nil},
+	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `["']?[ \t]*[:=][ \t]*")((?:[^"\\\r\n]|\\.)+)(")`), 2, nil},
+	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `["']?[ \t]*[:=][ \t]*')([^'\r\n]+)(')`), 2, nil},
 	// The first value of a JSON array: Caddy writes each request header in
 	// this form ("X-Api-Key":["value"]).
-	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `"[ \t]*:[ \t]*\[[ \t]*")((?:[^"\\\r\n]|\\.)+)(")`), 2},
-	{ClassCLIFlag, regexp.MustCompile(`(?i)(--` + name + `[ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|[^\s"'-]\S*)`), 2},
+	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `"[ \t]*:[ \t]*\[[ \t]*")((?:[^"\\\r\n]|\\.)+)(")`), 2, nil},
+	// One or two dashes: PowerShell parameters (-ApiKey v, -Password v),
+	// openssl (-pass, -passin) and keytool (-storepass) use one dash.
+	{ClassCLIFlag, regexp.MustCompile(`(?i)((?:^|[\s"'(;{|])--?` + name + `[ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|[^\s"'-]\S*)`), 2, nil},
+	// curl: -u user:password, --user user:password, --user=user:password.
+	// The rule removes the part after the colon. The quoted form "user:pass" is also found.
+	// The docker form "-u 1000:1000" (user and group IDs) is not a password.
+	{ClassCLIFlag, regexp.MustCompile(`((?:^|[\s"'])(?:-u[ \t]*|--user(?:[ \t]+|=))["']?[^\s"':]+:)([^\s"']+)`), 2, isUserGroupID},
+	// -p with the password attached (mysql) or after a space (sshpass,
+	// docker login). The flag is case-sensitive: -P is a different flag. A
+	// -p before an other flag has no value. A path ("mkdir -p") or a port
+	// ("ssh -p 22", "docker run -p 8080:80") is not a password.
+	{ClassCLIFlag, regexp.MustCompile(`((?:^|\s)-p[ \t]*)("[^"\r\n]*"|'[^'\r\n]*'|[^\s"'-]\S*)`), 2, isPathOrPort},
+	// Windows: net use [drive] \\host\share password [/user:name]. An option
+	// starts with "/", and "*" asks for the password, so these are not values.
+	{ClassCLIFlag, regexp.MustCompile(`(?i)(\bnet[ \t]+use[ \t]+(?:(?:[A-Za-z]:|\*)[ \t]+)?(?:\\\\|//|https?://)\S*[ \t]+)("[^"\r\n]*"|[^\s"/*&|;][^\s"]*)`), 2, nil},
+	// The same command with the password after the /user option.
+	{ClassCLIFlag, regexp.MustCompile(`(?i)(\bnet[ \t]+use\b[^\r\n]*?[ \t]/user:\S+[ \t]+)("[^"\r\n]*"|[^\s"/*&|;][^\s"]*)`), 2, nil},
 	// An assignment at the start of a line (env file, compose list, YAML):
 	// the value can contain spaces, so the rule removes the rest of the line.
-	{ClassKeyValue, regexp.MustCompile(`(?im)^([ \t]*(?:[-*][ \t]+|export[ \t]+|set[ \t]+|\$env:)?["']?` + name + `["']?[ \t]*(?:=[ \t]*|:[ \t]+))([^\s"'\[{][^\r\n]*)`), 2},
+	{ClassKeyValue, regexp.MustCompile(`(?im)^([ \t]*(?:[-*][ \t]+|export[ \t]+|set[ \t]+|\$env:)?["']?` + name + `["']?[ \t]*(?:=[ \t]*|:[ \t]+))([^\s"'\[{][^\r\n]*)`), 2, nil},
 	// A pair in the middle of a line (log fields, URL query). A colon with
 	// no space is not a pair here: "image:tag" and "host:port" use it too.
 	// A value that starts a list or a map is structure, not a secret.
-	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `(?:["']?[ \t]*=[ \t]*|["'][ \t]*:[ \t]*|:[ \t]+))([^\s"'&,;\[{][^\s"'&,;]*)`), 2},
+	{ClassKeyValue, regexp.MustCompile(`(?i)(` + name + `(?:["']?[ \t]*=[ \t]*|["'][ \t]*:[ \t]*|:[ \t]+))([^\s"'&,;\[{][^\s"'&,;]*)`), 2, nil},
 }
 
 // Result is the redacted text and the number of replacements per class.
@@ -133,6 +185,9 @@ func (r rule) apply(text string, values *[]string) (string, int) {
 	for _, m := range matches {
 		start, end := m[2*r.group], m[2*r.group+1]
 		if start < 0 || strings.HasPrefix(text[start:end], markerPrefix) {
+			continue
+		}
+		if r.skip != nil && r.skip(text[m[0]:m[1]], text[start:end]) {
 			continue
 		}
 		*values = append(*values, withoutMarkers(text[start:end])...)

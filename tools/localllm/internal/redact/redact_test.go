@@ -75,6 +75,24 @@ func TestApplyRemovesCanaries(t *testing.T) {
 		{"upper case name", "ADMIN_PWD=" + canaryValue, canaryValue, ClassKeyValue, nil},
 		{"command line flag", "run --password " + canaryValue + " --verbose", canaryValue, ClassCLIFlag, []string{"--verbose"}},
 		{"command line flag with quotes", `run --api-token "` + canaryValue + ` with space" --verbose`, "with space", ClassCLIFlag, []string{"--verbose"}},
+
+		{"curl user and password", "curl -u operator:" + canaryValue + " https://h.example/x", canaryValue, ClassCLIFlag, []string{"-u operator:", "https://h.example/x"}},              // gitleaks:allow synthetic canary
+		{"curl user and password in quotes", `curl -u "operator:` + canaryValue + `" https://h.example/x`, canaryValue, ClassCLIFlag, []string{`-u "operator:`, "https://h.example/x"}}, // gitleaks:allow synthetic canary
+		{"curl long user flag", "curl --user operator:" + canaryValue + " -s https://h.example", canaryValue, ClassCLIFlag, []string{"--user operator:", "-s https://h.example"}},       // gitleaks:allow synthetic canary
+		{"curl long user flag with equals", "curl --user=operator:" + canaryValue + " https://h.example", canaryValue, ClassCLIFlag, []string{"--user=operator:", "https://h.example"}}, // gitleaks:allow synthetic canary
+		{"mysql password attached to the flag", "mysql -uroot -p" + canaryValue + " app", canaryValue, ClassCLIFlag, []string{"mysql -uroot -p", " app"}},
+		{"sshpass password", "sshpass -p " + canaryValue + " ssh host.example", canaryValue, ClassCLIFlag, []string{"ssh host.example"}},
+		{"docker login short flag", "docker login -u operator -p " + canaryValue + " registry.example", canaryValue, ClassCLIFlag, []string{"-u operator", "registry.example"}},
+		{"password with a symbol", "mysql -p" + canaryValue + "! app", canaryValue + "!", ClassCLIFlag, []string{" app"}},
+		{"password with only letters and digits", "sshpass -p S3cretValue9 ssh host.example", "S3cretValue9", ClassCLIFlag, []string{"ssh host.example"}},
+		{"password in quotes after the flag", "sshpass -p '" + canaryValue + "' ssh host.example", canaryValue, ClassCLIFlag, []string{"ssh host.example"}},
+		{"curl user name with a digit", "curl -u user1:" + canaryValue + " https://h.example", canaryValue, ClassCLIFlag, []string{"-u user1:"}}, // gitleaks:allow synthetic canary
+		{"docker login password in quotes", `docker login -u operator -p '` + canaryValue + ` x' registry.example`, " x", ClassCLIFlag, []string{"registry.example"}},
+		{"long password flag", "docker login --password " + canaryValue + " registry.example", canaryValue, ClassCLIFlag, []string{"registry.example"}},
+		{"long password flag with equals", "docker login --password=" + canaryValue + " registry.example", canaryValue, ClassKeyValue, []string{"registry.example"}},
+		{"net use password", `net use \\nas.example\share ` + canaryValue + ` /user:operator`, canaryValue, ClassCLIFlag, []string{`\\nas.example\share`, "/user:operator"}},
+		{"net use password with a drive letter", `net use Z: \\nas.example\share ` + canaryValue + ` /user:operator /persistent:no`, canaryValue, ClassCLIFlag, []string{`Z: \\nas.example\share`, "/user:operator"}},
+		{"net use password after the user", `net use Z: \\nas.example\share /user:operator ` + canaryValue, canaryValue, ClassCLIFlag, []string{"/user:operator"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -119,6 +137,27 @@ func TestApplyKeepsOrdinaryText(t *testing.T) {
 		{"JSON key with a list", "\"api_keys\": [\n  \"see the vault\"\n]"},
 		{"Windows path", `C:\Program Files\Tool\bin\tool.exe`},
 		{"shell variable", "echo ${HOME} and $PATH"},
+		{"dash in a name", "cd my-project && docker-compose up -d"},
+		{"flag after the -p flag", "tool -p -x --dry-run"},
+		{"upper case P flag", "grep -P 'a+b' notes.txt && rsync -P a b"},
+		{"curl user with no password", "curl -u operator: https://h.example/x"},
+		{"curl user with no colon", "curl -u operator https://h.example/x"},
+		{"net use with no password", `net use Z: \\nas.example\share /persistent:no`},
+		{"net use that deletes", `net use Z: /delete`},
+		{"net use that asks for the password", `net use Z: \\nas.example\share * /user:operator`},
+		{"mkdir with an absolute path", "mkdir -p /s/github/homelab/tools/x"},
+		{"mkdir with a Windows path", `mkdir -p C:\temp\x`},
+		{"mkdir with a drive letter and a slash", "mkdir -p C:/temp/x"},
+		{"mkdir with a relative path that starts with a dot", "mkdir -p ./a/b"},
+		{"mkdir with a home path", "mkdir -p ~/work"},
+		{"mkdir with a variable", `mkdir -p "$HOME/work"`},
+		{"docker port mapping", "docker run -p 8080:8080 -p 53:53/udp image"},
+		{"docker port mapping with an address", "docker run -p 127.0.0.1:8080:80 image"},
+		{"ssh port", "ssh -p 22 host.example"},
+		{"ssh port attached", "ssh -p2222 host.example"},
+		{"docker user and group IDs", "docker run -u 1000:1000 image && docker exec -u1000:100 app id"},
+		{"docker port mapping in compact JSON", `{"command":"docker run -p 8080:8080"}`},
+		{"mkdir in compact JSON", `{"command":"mkdir -p C:\\temp\\x"}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -176,6 +215,12 @@ func TestApplyTwiceChangesNothing(t *testing.T) {
 		pemBlock("", "\n"),
 		"bot" + canaryTelegram + "/getMe",
 		"user=operator password=" + canaryValue + " action=login",
+		"curl -u operator:" + canaryValue + " https://h.example",     // gitleaks:allow synthetic canary
+		"curl --user=operator:" + canaryValue + " https://h.example", // gitleaks:allow synthetic canary
+		"mysql -uroot -p" + canaryValue + " app",
+		"sshpass -p " + canaryValue + " ssh host.example",
+		`net use Z: \\nas.example\share ` + canaryValue + ` /user:operator`,
+		`net use Z: \\nas.example\share /user:operator ` + canaryValue,
 	}, "\n")
 	first := Apply(input)
 	second := Apply(first.Text)
