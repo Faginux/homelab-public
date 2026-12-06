@@ -10,22 +10,23 @@ of the browser extension (2026-10-02). For the context, read `PIANO-KOMODO-SECRE
 
 On 2026-10-13, Faginux extended the scope. `claude-ops` is now the tool for actions on Stacks and
 containers. Claude uses it **only** with the authorization of Faginux. `ListPermissions` with the
-real key gives these permissions (read again on 2026-11-25, after the security audit):
+real key gives these permissions (read again on 2026-12-06):
 
 | What | Permission |
 |---|---|
-| 14 Stacks (V4 and the-grid) | Execute + Inspect + Logs |
-| `recyclarr` (V4, created by `claude-ops`) | Write + Inspect + Logs + Terminal. Komodo gives these permissions to the creator; Faginux keeps them on this Stack by choice. |
-| Server `the-grid` | Read + Inspect + Logs |
-| Server `arcade` | Read + Inspect + Logs. **No Attach since 2026-11-25**: the key cannot create a new Stack on V4. |
+| 12 Stacks (V4 and the-grid) | Execute + Inspect + Logs |
+| `recyclarr` (V4), `scrutiny` and `uptime-kuma` (the-grid, since 2026-12-06): created by `claude-ops` | Write + Inspect + Logs + Terminal. Komodo gives these permissions to the creator. Faginux keeps them on these Stacks by choice. |
+| Server `the-grid` | Read + Inspect + Logs + Attach |
+| Server `arcade` | Read + Inspect + Logs + Attach. Faginux removed Attach on 2026-11-25 and gave it again for `PLAN-SAURON.md`. He keeps it for some time (decision of 2026-12-06), so that the key can create Stacks. |
 | Procedure "Poll updates (mai deploy)" | Execute |
 
-Why Attach is gone (security audit run 1, `PLAN-SECURITY-AUDIT.md`, lead
-`komodo-claude-ops-attach-create-stack-docker-socket-escalation`): with Attach, the key could create
-a Stack on `arcade` and get Write on it as its creator. Periphery on V4 runs as root with the
-Docker socket read-write, so a deploy of that Stack gives full control of Docker Desktop. That is
-more than the Server Execute that the key must not have. To create a new Stack on V4, Faginux gives
-Attach again for that work only, then removes it.
+The risk of Attach (security audit run 1, `PLAN-SECURITY-AUDIT.md`, lead
+`komodo-claude-ops-attach-create-stack-docker-socket-escalation`): with Attach, the key can create
+a Stack on a Server and get Write on it as its creator. Periphery runs as root with the Docker
+socket read-write, so a deploy of that Stack gives full control of Docker on that host. That is
+more than the Server Execute that the key must not have. Faginux knows this risk and accepts it while
+Attach stays. Claude creates a Stack only in a plan that Faginux approved. When Faginux removes Attach,
+read `ListPermissions` again and update this table.
 
 The permissions are per resource. A new Stack needs its permissions again, unless Faginux sets them
 in *Base Permissions on Resource Types*.

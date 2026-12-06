@@ -12,9 +12,10 @@
     config or the secrets (the same discipline as the gate). It puts "<redatto: N caratteri>"
     in their place, so you can see if they are empty, but not their contents.
 
-    Permissions of the user (2026-11-25, read with ListPermissions): Read + Inspect + Logs
-    on the Servers, no Attach, so it cannot create a new Stack. Execute + Inspect + Logs on
-    the listed Stacks. The full table is in README.md. The
+    Permissions of the user (2026-12-06, read with ListPermissions): Read + Inspect + Logs
+    + Attach on the Servers (Attach by choice of Faginux, so it can create a new Stack).
+    Execute + Inspect + Logs on the listed Stacks, Write on the Stacks that it created.
+    The full table is in README.md. The
     "Regola numero uno" (rule number one) of CLAUDE.md does not change: Deploy, Destroy
     and Delete only after the operator confirms.
 

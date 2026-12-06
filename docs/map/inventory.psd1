@@ -313,13 +313,6 @@
         @{ Id = 'homepage'; Name = 'Homepage'; Host = 'scope'; Kind = 'container'; Icon = 'homepage'
            Stack = 'nodes/scope/homepage'
            Containers = @(@{ Name = 'homepage'; State = 'running' }) }
-        @{ Id = 'bitwarden-scope'; Name = 'Bitwarden (old, rollback)'; Host = 'scope'; Kind = 'container'; Icon = 'bitwarden'
-           Stack = 'nodes/scope/bitwarden'
-           Note = 'Stopped since 2026-10-04. Kept for the rollback until B.7 (not before 2026-11-03).'
-           Containers = @(
-               @{ Name = 'bitwarden'; State = 'stopped' }
-               @{ Name = 'bitwarden-db'; State = 'stopped' }
-           ) }
     )
 
     # Copy of the routes of nodes/the-grid/caddy/Caddyfile. The test compares them.
