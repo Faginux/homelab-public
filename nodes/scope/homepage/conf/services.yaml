@@ -7,7 +7,52 @@
 #   on the-grid). The Homepage server sends a HEAD request to it. Do not use the
 #   public URL here: from the scope it goes through Cloudflare.
 # - A secret is always {{HOMEPAGE_VAR_...}}. The value is in .env only.
-# - Widgets on: Komodo, Seerr and Tdarr. Read README.md, "Widgets".
+# - Widgets on: Uptime Kuma, Scrutiny, Komodo, Seerr and Tdarr. Read
+#   README.md, "Widgets".
+
+# Sauron (PLAN-SAURON.md): the "all seeing eye". One owner for each type of
+# alert, all to Telegram: Beszel = hosts, Uptime Kuma = services,
+# Scrutiny = disks. The two new widgets need no secret.
+- Sauron:
+    - Uptime Kuma:
+        icon: uptime-kuma.svg
+        href: https://uptime.homelab.example/status/sauron
+        description: Services up/down, certificates (the-grid)
+        siteMonitor: http://198.51.100.20:3001
+        widget:
+          type: uptimekuma
+          # Kuma has no read API: the widget reads the PUBLISHED status page
+          # "sauron". That page has no login, so Kuma listens on the Tailscale
+          # IP of the-grid only, and its Caddy route has remote_ip.
+          url: http://198.51.100.20:3001
+          slug: sauron
+
+    - Scrutiny:
+        icon: scrutiny.svg
+        href: https://scrutiny.homelab.example
+        description: Disk health, S.M.A.R.T. of the 3 hosts (hub on the-grid)
+        siteMonitor: http://198.51.100.20:8085
+        widget:
+          type: scrutiny
+          # No authentication on Scrutiny: no key. Fields: passed, failed,
+          # unknown (number of disks).
+          url: http://198.51.100.20:8085
+
+    - Beszel:
+        icon: beszel.svg
+        href: https://beszel.homelab.example
+        description: Host metrics and alerts (hub on scope)
+        siteMonitor: http://192.0.2.30:8090
+        # The Beszel widget is OFF. It needs the credentials of a Beszel
+        # SUPERUSER (PocketBase collection "_superusers"): there is no
+        # read-only mode. Read README.md, "Widgets", before you remove
+        # the comments.
+        # widget:
+        #   type: beszel
+        #   url: http://192.0.2.30:8090
+        #   username: "{{HOMEPAGE_VAR_BESZEL_USERNAME}}"
+        #   password: "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}"
+        #   version: 2
 
 - Monitoring:
     - Komodo:
@@ -38,24 +83,6 @@
           url: http://198.51.100.20:5055
           key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
 
-    - Beszel:
-        icon: beszel.svg
-        href: https://beszel.homelab.example
-        description: Host metrics (hub on scope)
-        siteMonitor: http://192.0.2.30:8090
-        # The Beszel widget is OFF. It needs the credentials of a Beszel
-        # SUPERUSER (PocketBase collection "_superusers"): there is no
-        # read-only mode. Read README.md, "Widgets", before you remove
-        # the comments.
-        # widget:
-        #   type: beszel
-        #   url: http://192.0.2.30:8090
-        #   username: "{{HOMEPAGE_VAR_BESZEL_USERNAME}}"
-        #   password: "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}"
-        #   version: 2
-
-    # The next two cards fill the second row of the group: custom.css gives
-    # each of them half of the width (3 of 6 grid columns).
     - Tdarr:
         icon: tdarr.svg
         href: https://tdarr.homelab.example

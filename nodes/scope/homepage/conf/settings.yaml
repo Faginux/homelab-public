@@ -22,12 +22,16 @@ hideVersion: true
 # The order of the groups is the order of this list. "Admin" is the
 # bookmark group.
 layout:
-  # Monitoring has 6 grid columns. The first row has 3 cards (2 columns
-  # each) and the second row has 2 cards (3 columns each): both rows fill
-  # the same width. custom.css sets the spans.
+  # Sauron (PLAN-SAURON.md): Uptime Kuma, Scrutiny, Beszel. One full row.
+  Sauron:
+    icon: mdi-eye-circle-#f59e0b
+    style: row
+    columns: 3
+  # Komodo, Seerr, Tdarr, Tdarr Node: one full row of 4 cards. Beszel
+  # moved to Sauron on 2026-12-06, so the spans of custom.css are gone.
   Monitoring:
     style: row
-    columns: 6
+    columns: 4
   # 8 cards in 4 columns: two full rows.
   Media:
     style: row

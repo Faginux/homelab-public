@@ -256,6 +256,26 @@
                 reverse_proxy 198.51.100.30:3000
         }
 
+        # Sauron (PLAN-SAURON.md), both on the-grid and on its Tailscale IP only.
+        # Uptime Kuma: the status page /status/sauron has no login, so the
+        # route must stay private. Same scheme as home: remote_ip on the TCP peer.
+        @uptime {
+                host uptime.homelab.example
+                remote_ip 100.64.0.0/10
+        }
+        handle @uptime {
+                reverse_proxy 198.51.100.20:3001
+        }
+
+        # Scrutiny: NO login, and its API can delete a device. Private only.
+        @scrutiny {
+                host scrutiny.homelab.example
+                remote_ip 100.64.0.0/10
+        }
+        handle @scrutiny {
+                reverse_proxy 198.51.100.20:8085
+        }
+
         # === Fallback ===
         handle {
                 respond "Not found" 404

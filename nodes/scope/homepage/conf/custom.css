@@ -162,27 +162,6 @@ html.dark body::before {
 }
 
 /* ------------------------------------------------------------------ */
-/* Monitoring: 6 grid columns                                          */
-/* ------------------------------------------------------------------ */
-
-/* settings.yaml gives the group 6 columns from the width "lg" (1024 px) up.
-   The first row has 3 cards of 2 columns and the second row has 2 cards of
-   3 columns, so both rows have the same width. Below 1024 px Homepage uses
-   fewer columns and the cards keep one cell each. */
-@media (min-width: 1024px) {
-  li.service[data-name="Komodo"],
-  li.service[data-name="Seerr"],
-  li.service[data-name="Beszel"] {
-    grid-column: span 2;
-  }
-
-  li.service[data-name="Tdarr"],
-  li.service[data-name="Tdarr Node"] {
-    grid-column: span 3;
-  }
-}
-
-/* ------------------------------------------------------------------ */
 /* Top panel: date and weather bubble, search bar, metrics of the hosts */
 /* ------------------------------------------------------------------ */
 

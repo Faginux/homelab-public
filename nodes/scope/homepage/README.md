@@ -33,6 +33,8 @@ Homepage is **not** a monitor. It does not keep history and it does not send ale
 
 | Service | Widget | Credentials |
 |---|---|---|
+| Uptime Kuma | `uptimekuma` (up, down, uptime, incident). On since Sauron (`PLAN-SAURON.md`, 06/12/2026) | None. Kuma has no read API: the widget reads the **published** status page `sauron` on `198.51.100.20:3001`. That page has no login, so Kuma listens on the Tailscale IP of the-grid only. |
+| Scrutiny | `scrutiny` (disks passed, failed, unknown). On since Sauron (06/12/2026) | None. Scrutiny has no authentication: the widget reads `198.51.100.20:8085` (Tailscale IP only). |
 | Komodo | `komodo`, `showSummary: true` (servers, stacks, containers) | API key **read-only**. The widget sends `POST <url>/read` with the headers `X-API-Key` and `X-API-Secret`. |
 | Seerr | `seerr` (requests: pending, approved, completed). On since E1 (14/10/2026) | API key of Seerr, with **admin rights** (there is no read-only key). The widget sends `GET <url>/api/v1/request/count` with the header `X-API-Key`. |
 | Tdarr | `tdarr` (queue, processed, errors, space saved). On since L5 (14/10/2026) | Tdarr API key (`HOMEPAGE_VAR_TDARR_KEY`). Tdarr has `auth=true`, so the widget needs a key. The key has **full rights**: there is no read-only key. Make a new key only for Homepage in *Tools > API Keys*, so you can revoke it alone. The widget sends `POST <url>/api/v2/cruddb` with the header `x-api-key` and reads counters only. The key crosses the home LAN in plain HTTP (scope to ARCADE), because Tdarr listens on `192.0.2.10` only. Caddy uses the same path for the Tdarr web page. To close this gap, add the Tailscale IP of ARCADE to the `ports` of the Tdarr stack, then use that IP in `conf/services.yaml`. |
@@ -77,9 +79,9 @@ The look is "dark glass". It has three parts:
 
 | File | What it does |
 |---|---|
-| `conf/settings.yaml` | Dark theme, `headerStyle: boxed`, equal height of the cards, no version text, and the order and the columns of the groups. Monitoring has 6 columns and Media has 4. |
+| `conf/settings.yaml` | Dark theme, `headerStyle: boxed`, equal height of the cards, no version text, and the order and the columns of the groups. Sauron has 3 columns, Monitoring and Media have 4. Sauron has the icon `mdi-eye-circle`. |
 | `conf/widgets.yaml` | The top panel: a Google search bar, and the resources of the scope, the-grid and ARCADE (CPU, RAM, disk, temperature, uptime). It also has the date and the weather (Open-Meteo). |
-| `conf/custom.css` | The photo background. A gradient shows if the photo is missing. The "liquid glass" cards: blur, saturation, a bright edge and a fine grain. The titles of the groups. The layout of the top panel. The search bar has no logo of Google, and its text is in the center. The date and the weather are one bubble at the top right. The cards Tdarr and Tdarr Node have half of the width each. |
+| `conf/custom.css` | The photo background. A gradient shows if the photo is missing. The "liquid glass" cards: blur, saturation, a bright edge and a fine grain. The titles of the groups. The layout of the top panel. The search bar has no logo of Google, and its text is in the center. The date and the weather are one bubble at the top right. |
 | `images/background.jpg` | The background photo: 3200 px wide, JPEG, 484 KB. Docker mounts the folder read-only on `/app/public/images`. A new or changed image needs a restart of the container, because Next.js reads the folder once, at the start. Do not mount the whole `/app/public`. |
 
 The transparency of all the glass bubbles has one setting: `--glass` at the top of `custom.css`.

@@ -1,0 +1,65 @@
+# =============================================================================
+#  Stack: SCRUTINY (hub)  --  the-grid (GMKtec NucBox G11)
+#  Disk health (S.M.A.R.T.) of the three hosts, with the failure rates of
+#  Backblaze. Part of "Sauron" (PLAN-SAURON.md). The omnibus image holds the
+#  web app, the API, InfluxDB and the collector of this host (the NVMe).
+#  The other collectors send their data to this hub:
+#    - scope: nodes/scope/scrutiny-collector/ (container)
+#    - ARCADE: tools/scrutiny-windows/ (Windows binary, Scheduled Task)
+#
+#  Decisions:
+#   - Image pinned to v0.10.0-omnibus by the digest of the multi-arch index
+#     (read from the registry on 2026-12-06).
+#   - Web port on the Tailscale IP of the-grid only. Scrutiny has no login, and its
+#     API can delete a device. Port 8085 because 8080 is Bitwarden. InfluxDB
+#     (8086) stays inside the container: no `ports` line for it.
+#   - NVMe needs SYS_RAWIO and SYS_ADMIN, and the controller node /dev/nvme0
+#     (not the namespace /dev/nvme0n1). Source: README of Scrutiny.
+#   - Telegram: NOT SCRUTINY_NOTIFY_URLS with a telegram:// URL. That URL holds
+#     the bot token, and `docker inspect` would show it. The notify URL is a
+#     script (no secret in it). The script reads the shared bot files from
+#     /run/secrets/telegram (read-only bind of /srv/docker/_secrets/telegram).
+#     The image dumps its whole environment into /env.sh for cron: one more
+#     reason to keep secrets out of the environment.
+#   - The collector of this host runs at 11:12 every day (COLLECTOR_CRON_
+#     SCHEDULE, time of the container = Europe/Rome). CALENDARIO-OPERAZIONI.md.
+#   - The container runs as root (no USER in the Dockerfile of v0.10.0). It
+#     reads the 0400 files of ops in _secrets as root: no chown.
+#   - InfluxDB is a database: dvb-local must stop the container before the copy
+#     (label below, nodes/the-grid/backup/README.md).
+# =============================================================================
+
+services:
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:v0.10.0-omnibus@sha256:90062edac57a2bd891d641344184f5f730f19394b1124f6fc53904a3d8cb21c2
+    container_name: scrutiny
+    restart: unless-stopped
+    cap_add:
+      - SYS_RAWIO
+      - SYS_ADMIN
+    devices:
+      - "/dev/nvme0"
+    volumes:
+      - /run/udev:/run/udev:ro
+      - /srv/docker/scrutiny/config:/opt/scrutiny/config
+      - /srv/docker/scrutiny/influxdb:/opt/scrutiny/influxdb
+      # Absolute path to the clone of the-grid (trap 1 of CLAUDE.md: no relative bind).
+      - /home/ops/github/homelab/nodes/the-grid/scrutiny/notify-telegram.sh:/opt/scrutiny/notify/notify-telegram.sh:ro
+      - /srv/docker/_secrets/telegram:/run/secrets/telegram:ro
+    ports:
+      - "198.51.100.20:8085:8080"
+    environment:
+      - TZ=Europe/Rome
+      - COLLECTOR_HOST_ID=the-grid
+      - COLLECTOR_CRON_SCHEDULE=12 11 * * *
+      - SCRUTINY_NOTIFY_URLS=script:///opt/scrutiny/notify/notify-telegram.sh
+    labels:
+      - "docker-volume-backup.stop-during-backup=true"
+      # Komodo and the release check update this stack. Watchtower is off.
+      - "com.centurylinklabs.watchtower.enable=false"
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

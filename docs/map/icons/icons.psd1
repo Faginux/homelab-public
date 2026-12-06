@@ -68,5 +68,8 @@
         # Added on 2026-10-26 for the poster: the services with no icon before.
         @{ Name = 'docker-volume-backup'; Source = 'dashboard-icons'; File = 'docker-volume-backup'; Format = 'svg' }
         @{ Name = 'kometa';       Source = 'dashboard-icons';    File = 'kometa';       Format = 'png' }
+        # Added on 2026-12-06 for Sauron (PLAN-SAURON.md).
+        @{ Name = 'uptime-kuma';  Source = 'dashboard-icons';    File = 'uptime-kuma';  Format = 'svg' }
+        @{ Name = 'scrutiny';     Source = 'dashboard-icons';    File = 'scrutiny';     Format = 'svg' }
     )
 }

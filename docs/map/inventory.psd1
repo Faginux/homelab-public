@@ -34,6 +34,7 @@
 #   free, lsblk (the-grid, scope) and Get-CimInstance, Get-PhysicalDisk (ARCADE).
 # - Hardware.Volumes (ARCADE): one entry for each disk letter. The poster does not use it.
 #   Read on 2026-09-03 with Get-PhysicalDisk and Get-Partition (TOPOGRAFIA-DISCHI.md, section 1).
+#   Read again on 2026-12-06: row C added (system disk), role of S corrected.
 #   It keeps the model, the bus, the size and the role. It has no used or free space and no
 #   temperature: these values go out of date quickly.
 # - No secrets in this file. The IP addresses are also in README.md.
@@ -60,12 +61,13 @@
                 Volumes = @(
                     @{ Letter = 'A'; Model = 'ST22000NM000C-3WC103';    Bus = 'SATA'; SizeTb = 22; Role = 'Radarr root' }
                     @{ Letter = 'B'; Model = 'ST18000NM000J-2TV103';    Bus = 'SATA'; SizeTb = 18; Role = 'Sonarr root' }
+                    @{ Letter = 'C'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'System (Windows 11)' }
                     @{ Letter = 'D'; Model = 'TOSHIBA EXTERNAL_USB';    Bus = 'USB';  SizeTb = 4;  Role = 'Radarr root, external disk' }
                     @{ Letter = 'F'; Model = 'Samsung SSD 870 QVO 4TB'; Bus = 'SATA'; SizeTb = 4;  Role = 'Sonarr root' }
                     @{ Letter = 'G'; Model = 'WD My Passport 25E2';     Bus = 'USB';  SizeTb = 4;  Role = 'Sonarr root, external disk' }
                     @{ Letter = 'H'; Model = 'Samsung SSD 860 EVO 1TB'; Bus = 'SATA'; SizeTb = 1;  Role = 'Radarr root' }
                     @{ Letter = 'I'; Model = 'Samsung PSSD T7';         Bus = 'USB';  SizeTb = 2;  Role = 'Sonarr root, external disk' }
-                    @{ Letter = 'S'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'System, repo, Docker appdata, Tdarr staging' }
+                    @{ Letter = 'S'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'Repo, Docker appdata, scripts, Tdarr, games' }
                     @{ Letter = 'T'; Model = 'Lexar SSD NM7A1 1TB';     Bus = 'NVMe'; SizeTb = 1;  Role = 'qBittorrent downloads and seeding' }
                 )
             }
@@ -209,6 +211,16 @@
         @{ Id = 'backup-the-grid'; Name = 'Volume backup (the-grid)'; Host = 'the-grid'; Kind = 'container'; Icon = 'docker-volume-backup'
            Stack = 'nodes/the-grid/backup'
            Containers = @(@{ Name = 'dvb-local'; State = 'running' }) }
+        # Sauron (PLAN-SAURON.md, 2026-12-06): Kuma owns the alerts of the services, Scrutiny
+        # the alerts of the disks, Beszel the alerts of the hosts.
+        @{ Id = 'uptime-kuma'; Name = 'Uptime Kuma'; Host = 'the-grid'; Kind = 'container'; Icon = 'uptime-kuma'
+           Stack = 'nodes/the-grid/uptime-kuma'; Homepage = 'Uptime Kuma'
+           Role = 'Availability of the services and certificates. Telegram alerts (bot Ops).'
+           Containers = @(@{ Name = 'uptime-kuma'; State = 'running' }) }
+        @{ Id = 'scrutiny'; Name = 'Scrutiny'; Host = 'the-grid'; Kind = 'container'; Icon = 'scrutiny'
+           Stack = 'nodes/the-grid/scrutiny'; Homepage = 'Scrutiny'
+           Role = 'Disk health (S.M.A.R.T.) of the 3 hosts. Hub, and the collector of the NVMe of the-grid.'
+           Containers = @(@{ Name = 'scrutiny'; State = 'running' }) }
 
         # --- ARCADE: containers ---
         @{ Id = 'immich'; Name = 'Immich'; Host = 'arcade'; Kind = 'container'; Icon = 'immich'
@@ -273,6 +285,8 @@
         @{ Id = 'tmm'; Name = 'tinyMediaManager'; Host = 'arcade'; Kind = 'baremetal'
            Role = 'Metadata of films and series: NFO and artwork. Radarr and Sonarr start it through its HTTP API (tmm-trigger.ps1).'
            Note = 'Scripts in S:\Scripts\Tmm (not in the repo). Read KOMETA-CONFIG.md.' }
+        @{ Id = 'scrutiny-collector-v4'; Name = 'Scrutiny collector (ARCADE)'; Host = 'arcade'; Kind = 'baremetal'; Icon = 'scrutiny'
+           Note = 'Scheduled Task Scrutiny-Collector, every day at 11:41, as SYSTEM. Sends the S.M.A.R.T. data of the 10 disks to Scrutiny on the-grid (tools/scrutiny-windows).' }
         @{ Id = 'ollama'; Name = 'Ollama'; Host = 'arcade'; Kind = 'baremetal'
            Endpoint = '127.0.0.1:11434'
            Note = 'Local LLM engine (NSSM service under LocalService, loopback only, no cloud). Bridge: tools/localllm.' }
@@ -292,6 +306,10 @@
                @{ Name = 'beszel'; State = 'running' }
                @{ Name = 'beszel-agent'; State = 'running' }
            ) }
+        @{ Id = 'scrutiny-collector-scope'; Name = 'Scrutiny collector (scope)'; Host = 'scope'; Kind = 'container'; Icon = 'scrutiny'
+           Stack = 'nodes/scope/scrutiny-collector'
+           Note = 'Every day at 11:34. Sends the S.M.A.R.T. data of the MX500 (USB bridge, -d sat) to Scrutiny on the-grid.'
+           Containers = @(@{ Name = 'scrutiny-collector'; State = 'running' }) }
         @{ Id = 'homepage'; Name = 'Homepage'; Host = 'scope'; Kind = 'container'; Icon = 'homepage'
            Stack = 'nodes/scope/homepage'
            Containers = @(@{ Name = 'homepage'; State = 'running' }) }
@@ -331,6 +349,9 @@
         @{ Hostname = 'beszel.homelab.example';    Service = 'beszel';      Via = 'caddy'; Backend = '192.0.2.30:8090';  Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
         @{ Hostname = 'komodo.homelab.example';    Service = 'komodo';      Via = 'caddy'; Backend = '198.51.100.20:9120'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
         @{ Hostname = 'home.homelab.example';      Service = 'homepage';    Via = 'caddy'; Backend = '198.51.100.30:3000';   Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
+        # Sauron, since 2026-12-06. Kuma (status page) and Scrutiny have no login: private only.
+        @{ Hostname = 'uptime.homelab.example';    Service = 'uptime-kuma'; Via = 'caddy'; Backend = '198.51.100.20:3001'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
+        @{ Hostname = 'scrutiny.homelab.example';  Service = 'scrutiny';    Via = 'caddy'; Backend = '198.51.100.20:8085'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
 
         # Direct DNS record to the Tailscale IP of the host, no Caddy.
         @{ Hostname = 'nomachine.homelab.example'; Service = 'nomachine';   Via = 'direct'; From = 'tailscale'; Backend = '198.51.100.10:4000'; Exposure = 'dns-only' }

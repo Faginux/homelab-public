@@ -1,0 +1,36 @@
+# Scrutiny collector of ARCADE. Reference: example.collector.yaml of
+# Scrutiny v0.10.0. No secret in this file.
+#
+# Install-ScrutinyCollector.ps1 copies this file to C:\Program Files\Scrutiny.
+# The Scheduled Task runs as SYSTEM and reads only that copy. Do not point the
+# task at the repo: the user can write in the repo, and commands.* below choose
+# the program that SYSTEM runs.
+
+version: 1
+
+host:
+  # notify-telegram.sh on the-grid maps this ID to the host emoji: keep the text.
+  id: "ARCADE"
+
+# No device list. `smartctl --scan` finds the 10 disks and the correct type of
+# each one, also the 3 USB disks (sntasmedia, sat, sat). Checked on 2026-12-06.
+
+api:
+  # Scrutiny hub on the-grid, Tailscale IP only.
+  endpoint: "http://198.51.100.20:8085"
+
+log:
+  file: 'C:\Program Files\Scrutiny\collector.log'
+  level: INFO
+
+commands:
+  # Full path: the PATH of SYSTEM can be different from the PATH of Faginux.
+  metrics_smartctl_bin: 'C:\Program Files\smartmontools\bin\smartctl.exe'
+  # Default "--xall --json" plus "-v 188,raw16". Seagate packs 3 counters of
+  # 16 bits in the raw value of attribute 188 (Command Timeout): raw
+  # 4295032833 = "1 1 1" = 1 timeout. Without raw16, Scrutiny reads the big
+  # number and marks the disk as failed (Backblaze bucket >= 10 %). With raw16
+  # its transform (issue #522) reads the last counter. Found on 2026-12-06 on
+  # the ST22000NM000C and the ST18000NM000J. The option changes only attribute
+  # 188: the other 8 disks gave the same exit code with and without it.
+  metrics_smart_args: '--xall --json -v 188,raw16'
