@@ -137,7 +137,7 @@ try {
 }
 
 # --- Static checks of the source files ---------------------------------------------
-$sourceNames = 'ArrApi.psm1', 'ArrPlan.psm1', 'Get-ArrSnapshot.ps1', 'New-ArrPlan.ps1', 'Show-ArrPlan.ps1', 'Invoke-ArrPlan.ps1'
+$sourceNames = 'ArrApi.psm1', 'ArrPlan.psm1', 'Get-ArrSnapshot.ps1', 'New-ArrPlan.ps1', 'Show-ArrPlan.ps1', 'Invoke-ArrPlan.ps1', 'CleanuparrApi.psm1', 'Get-CleanuparrShape.ps1', 'Get-CleanuparrSnapshot.ps1'
 $requests = [System.Collections.Generic.List[object]]::new()
 $forbidden = [System.Collections.Generic.List[string]]::new()
 $deleteAlias = 'Remove-Item', 'Move-Item', 'Rename-Item', 'Clear-Content', 'Clear-Item', 'rm', 'del', 'rd', 'ri', 'erase', 'rmdir', 'mv', 'move', 'mi', 'ren', 'rni', 'clc'
@@ -161,9 +161,15 @@ foreach ($sourceName in $sourceNames) {
 }
 Test-Case 'No source file can delete or move a file, or use an other HTTP client' { $forbidden.Count -eq 0 }
 $forbidden | ForEach-Object { "      $_" }
-Test-Case 'Only ArrApi.psm1 sends requests, with 3 commands' { $requests.Count -eq 3 -and @($requests | Where-Object File -NE 'ArrApi.psm1').Count -eq 0 }
-Test-Case 'The 3 requests are one GET, one POST and one PUT, each with a literal method and no splat' {
-    $methods = @(foreach ($request in $requests) {
+Test-Case 'Only ArrApi.psm1 (3 commands) and CleanuparrApi.psm1 (1 command) send requests' {
+    $requests.Count -eq 4 -and @($requests | Where-Object File -EQ 'ArrApi.psm1').Count -eq 3 -and @($requests | Where-Object File -EQ 'CleanuparrApi.psm1').Count -eq 1
+}
+Test-Case 'The only request of CleanuparrApi.psm1 is a GET with a literal method' {
+    $own = @($requests | Where-Object File -EQ 'CleanuparrApi.psm1')
+    $own.Count -eq 1 -and $own[0].Command -eq 'Invoke-RestMethod' -and $own[0].Text -match '(?i)\s-Method\s+Get(?=\s)' -and $own[0].Text -notmatch '(^|\s)@\w'
+}
+Test-Case 'The 3 requests of ArrApi.psm1 are one GET, one POST and one PUT, each with a literal method and no splat' {
+    $methods = @(foreach ($request in @($requests | Where-Object File -EQ 'ArrApi.psm1')) {
             if ($request.Command -ne 'Invoke-RestMethod' -or $request.Text -match '(^|\s)@\w') { 'bad' }
             elseif ($request.Text -match '(?i)\s-Method\s+(\w+)(?=\s)') { $Matches[1] }
             else { 'none' }

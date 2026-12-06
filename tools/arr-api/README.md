@@ -13,7 +13,7 @@ a small part of Sonarr and Radarr from an approved plan. Claude Code uses it wit
 | `upgradeAllowed`, `minFormatScore`, `cutoffFormatScore`, `minUpgradeFormatScore` | Media management, download clients, indexers |
 | Monitored flag of a series, a season, an episode and a movie | Search, download, rename and all other commands |
 
-The tool only reads Prowlarr. The tool does not support Cleanuparr.
+The tool only reads Prowlarr and Cleanuparr. It has no write operation for them.
 
 ## Files
 
@@ -27,6 +27,10 @@ The tool only reads Prowlarr. The tool does not support Cleanuparr.
 | `Invoke-ArrPlan.ps1` | Applies one approved plan. It is the only command that changes data |
 | `Test-ArrApi.ps1` | Offline tests of the module and static tests of the source files |
 | `Test-ArrPlan.ps1` | Tests of complete batches against a false server |
+| `CleanuparrApi.psm1` | Read-only access to Cleanuparr: one GET command, a table of routes, a Keep table per route |
+| `Get-CleanuparrSnapshot.ps1` | Writes one snapshot folder of Cleanuparr with only the properties of the Keep tables |
+| `Get-CleanuparrShape.ps1` | Prints the names and the types of an answer of Cleanuparr, and no value |
+| `Test-CleanuparrApi.ps1` | Tests of `CleanuparrApi.psm1` against a false Cleanuparr with canary values |
 | `Start-FakeArrServer.ps1` | The false Sonarr and Radarr on `127.0.0.1` for `Test-ArrPlan.ps1` |
 ## Read
 
@@ -92,7 +96,8 @@ A plan that changes a custom format or a score needs these tests for each app:
 A `noMatch` test is optional. Use it for a title that must stop to match. Each title must match
 a series or a movie of the library. For each `match` and `noMatch` test, the score of the answer
 must be equal to the sum of the planned scores. `expectedScore` is optional and adds one more
-check.
+check. It is the **total** score of the answer, not the score of the new custom format. A title
+that already has 3200 and gets +1 needs `expectedScore` 3201.
 
 ### Plan checks
 
@@ -198,9 +203,27 @@ quality profile, and a second batch changed it back. Both ended with exit code 0
 took 5.5 s. The SHA-256 of each Sonarr snapshot file was equal before and after the two
 batches. The `parse` read and the `episode` read also worked on the live apps.
 
-These parts ran **only** against the false server: a new or changed custom format, a score
-change, each monitor write, parse tests during an apply, a restore and each write to Radarr.
-For the first live use of one of these parts, use a small batch.
+On 2026-12-06, seven small batches ran on the live apps (Sonarr 4.0.20.3014, Radarr
+7.0.3.10918). They used one test custom format, `zz-arr-api-test`, with the regex
+`\bzzarrapitest\b`, which matches no real release:
+
+- Sonarr: create a custom format, change it, set its score to 1 and back to 0, parse tests
+  during an apply, and the monitored flag of a series, a season and two episodes (off, then on).
+- Radarr: create a custom format, set its score to 1 and back to 0, parse tests during an apply,
+  and the monitored flag of one movie (off, then on).
+- Two batches ended with exit code 1 and a complete restore. Both were errors in the change
+  file: a lost backslash made the regex `<backspace>zzarrapitest<backspace>`, and a wrong
+  `expectedScore`. These two runs also tested the restore on the live Sonarr.
+
+Each test custom format stays in the apps with the score 0. The tool deletes nothing, so delete
+it in the web UI when you do not need it.
+
+These parts ran **only** against the false server: a restore after a failed Radarr write. For
+the first live use of a new kind of change, use a small batch.
+
+A change file with a regex needs the backslash twice (`\\b`). When you write the file with a
+shell here-document, a backslash can get lost. Write the file with an editor tool, then check
+the plan table: it prints the regex.
 
 ## Limits
 
@@ -217,6 +240,30 @@ For the first live use of one of these parts, use a small batch.
 On 2026-11-27, an `ask` rule gave no prompt in auto mode. Thus the tool does not use a
 permission rule as a safety control.
 
+## Cleanuparr (read only)
+
+```powershell
+.\Get-CleanuparrSnapshot.ps1                 # 10 resources, only the Keep properties
+.\Get-CleanuparrShape.ps1 -Name sonarr       # names and types only, no value
+.\Test-CleanuparrApi.ps1                     # false server
+```
+
+- Address: `http://127.0.0.1:11011`, header `X-Api-Key`. The API key of Cleanuparr is in
+  `S:\docker-appdata\arr-api\secrets\cleanuparr.key`, a folder that only your user and SYSTEM
+  can read. Faginux writes the file by hand. The module reads it for each request. To make it
+  again, copy the key in the web UI (do not use "Regenerate": it makes the old key invalid).
+- The snapshot goes to `S:\docker-appdata\arr-api\cleanuparr-snapshots`.
+- The module has one request command (GET) and no write operation. The table of routes has
+  no route of `/api/account` (it returns the key) and no route of `/api/auth`.
+- Cleanuparr returns these in clear text on its GET routes: the API keys of Sonarr and Radarr,
+  the password of the download client and the token of the Telegram bot. Each route has a Keep
+  table. A property that the table does not list never goes out, also a new one in a later
+  version. A second guard stops the output if it has a secret property name or the loaded key.
+- `/api/Status/arrs` is not in the table, because it starts live health checks of the arr instances.
+- A person checked the routes and the shapes on Cleanuparr 2.11.1 on 2026-12-06 (the source code of
+  the tag and a real answer). After an update, run `Get-CleanuparrShape.ps1` and compare.
+- Cleanuparr has no plan or apply tool here. Change it in its web UI, with the rules of the skill.
+
 ## Not in this version
 
-Cleanuparr, history, queue and episode files.
+History, queue and episode files.

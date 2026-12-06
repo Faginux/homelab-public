@@ -773,6 +773,10 @@ function Get-ArrDefinitionError {
             $other = @($exampleFields | Where-Object { $_.name -ceq $field.name })[0]
             $kind = { param($value) if ($value -is [bool]) { 'true or false' } elseif ($value -is [string]) { 'a text' } else { 'a number' } }
             if ((& $kind $field.value) -ne (& $kind $other.value)) { "${Location}: the field '$($field.name)' needs $(& $kind $other.value)." }
+            # A lost backslash turns "\b" in JSON into a backspace character (code 8). Refuse it.
+            if ($field.value -is [string] -and $field.value -match '[\x00-\x1F]') {
+                "${Location}: the field '$($field.name)' of the condition '$($specification.name)' has a control character. Check the backslashes: a regular expression needs \\ in a JSON file."
+            }
         }
         if ($specification.implementation -cin 'ReleaseTitleSpecification', 'ReleaseGroupSpecification') {
             foreach ($field in $specification.fields) {
