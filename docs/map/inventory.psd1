@@ -98,7 +98,7 @@
             Id = 'router'; Name = 'Asus GT-AX6000'; Kind = 'network'; Os = 'Asuswrt-Merlin'
             Lan = '192.0.2.1'; Docker = $false
             Icon = 'asus-router'
-            Role = 'Gateway, PPPoE, DNS (NextDNS + Diversion), port forward 443 to the-grid'
+            Role = 'Gateway, PPPoE, DNS (NextDNS), port forward 443 to the-grid'
             Detail = 'Asuswrt-Merlin 3006.102.9 · gateway'
         }
         @{
