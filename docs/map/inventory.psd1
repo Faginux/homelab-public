@@ -98,8 +98,8 @@
             Id = 'router'; Name = 'Asus GT-AX6000'; Kind = 'network'; Os = 'Asuswrt-Merlin'
             Lan = '192.0.2.1'; Docker = $false
             Icon = 'asus-router'
-            Role = 'Gateway, DNS (Diversion + NextDNS), port forward 80/443 to the-grid'
-            Detail = 'Asuswrt-Merlin · gateway'
+            Role = 'Gateway, PPPoE, DNS (NextDNS + Diversion), port forward 443 to the-grid'
+            Detail = 'Asuswrt-Merlin 3006.102.9 · gateway'
         }
         @{
             Id = 'ont'; Name = 'Nokia G-010G-T'; Kind = 'network'; Docker = $false
