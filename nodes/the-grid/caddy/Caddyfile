@@ -276,6 +276,16 @@
                 reverse_proxy 198.51.100.20:8085
         }
 
+        # Forgejo (Git server, PLAN-FORGEJO.md, D4): private, tailnet only.
+        # Git over SSH does not pass here: clients use port 2222 of the-grid direct.
+        @forgejo {
+                host git.homelab.example
+                remote_ip 100.64.0.0/10
+        }
+        handle @forgejo {
+                reverse_proxy 198.51.100.20:3000
+        }
+
         # === Fallback ===
         handle {
                 respond "Not found" 404

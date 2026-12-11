@@ -323,7 +323,7 @@ Non-obvious choices:
   `servizio hash`. It never prints the values of the config. For this reason, the check does not use
   the complete `docker compose config`, and it does not use `--format json`.
 - **The check compares with the working tree of the-grid**, that is with what an `up -d` uses. It does not
-  compare with GitHub. A `git pull` that brings a change to a compose produces a warning the same
+  compare with the Git server. A `git pull` that brings a change to a compose produces a warning the same
   evening. This is the case that we want to catch.
 - **The check warns only when the situation changes**, like the network check. The state is in
   `/var/lib/docker-compose-drift-check/last`. The check updates it only after a successful send.

@@ -28,6 +28,7 @@ Keep the spelling and the capital letters shown here.
 | Docker | Product. "Docker Desktop" is the Windows application. |
 | DockHand | Product. `dockhand` in lower case is the name of a service or site. Do not change the case. |
 | flaresolverr | Service name. Write it in lower case. |
+| Forgejo | Product. A Git server. `forgejo` in lower case is the name of the container. |
 | GitHub | Product. |
 | Go | Programming language. |
 | Kometa | Product. |
