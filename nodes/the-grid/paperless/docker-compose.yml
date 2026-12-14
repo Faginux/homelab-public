@@ -171,6 +171,11 @@ services:
       # Same file as the password of `db`: the two copies cannot diverge.
       - PAPERLESS_DBPASS_FILE=/run/secrets/paperless_db_password
       - PAPERLESS_SECRET_KEY_FILE=/run/secrets/paperless_secret_key
+      # OIDC through Pocket ID (PLAN-POCKET-ID.md, P10). New social signups stay
+      # off. The existing admin links the account from My Profile.
+      - PAPERLESS_APPS=allauth.socialaccount.providers.openid_connect
+      - PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false
+      - PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE=/run/secrets/paperless_oidc_providers
       # Config that is not sensitive, values in the .env (list: .env.example).
       - PAPERLESS_TIME_ZONE=${PAPERLESS_TIME_ZONE}
       - PAPERLESS_OCR_LANGUAGE=${PAPERLESS_OCR_LANGUAGE}
@@ -195,6 +200,7 @@ services:
     secrets:
       - paperless_db_password
       - paperless_secret_key
+      - paperless_oidc_providers
     ports:
       - "198.51.100.20:8010:8000"
 
@@ -207,3 +213,5 @@ secrets:
     file: /srv/docker/_secrets/paperless/db_password
   paperless_secret_key:
     file: /srv/docker/_secrets/paperless/secret_key
+  paperless_oidc_providers:
+    file: /srv/docker/_secrets/paperless/oidc_providers
