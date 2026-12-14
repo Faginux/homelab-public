@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="92" viewBox="0 0 128 92">
+<!-- External hard disk (USB). Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 14 0 H 114 L 128 58 H 0 Z" fill="#12384A" stroke="#00E5FF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="64" cy="29" rx="36" ry="17" fill="none" stroke="#00E5FF" stroke-width="2"/>
+<rect x="0" y="58" width="128" height="34" rx="8" fill="#163F53" stroke="#00E5FF" stroke-width="2"/>
+<circle cx="18" cy="75" r="4" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<path d="M 76 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 83 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 90 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 97 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 104 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 111 68 v 14" fill="none" stroke="#8FB8CC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

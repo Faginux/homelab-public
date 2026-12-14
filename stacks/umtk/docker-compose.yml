@@ -30,7 +30,7 @@
 services:
   umtk:
     # 2026-10-29: new digest of :latest (rebuilt image, no release notes found).
-    image: netplexflix/umtk:latest@sha256:25dd343f5aa7f8aeba92462632e810cc79686ea42da925c37ee2bece375d13ff
+    image: netplexflix/umtk:latest@sha256:2eb98a4727b8b6194d86f0797e42b35beabc69d5fae3d582b0267920eba4fe3f
     container_name: umtk
     restart: "no"
     environment:

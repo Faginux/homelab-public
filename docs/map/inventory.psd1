@@ -1,4 +1,4 @@
-# Inventory of the homelab map. Written on 2026-10-20 from "docker ps -a" on the
+﻿# Inventory of the homelab map. Written on 2026-10-20 from "docker ps -a" on the
 # three hosts, the Caddyfile of the-grid, Homepage (services.yaml) and "tailscale status".
 #
 # This file is the source of the map:
@@ -28,11 +28,17 @@
 #   2026-10-20.
 # - Routes.AcceptedRisk: write the reason and the date to change the dns-only
 #   warning of the test into information. Only Faginux sets it.
-# - Detail (Hosts and Nodes): the second line of the item on the network row of the poster.
+# - Detail (Hosts and Nodes): the second line of the item on the wiring view of the poster.
+# - Picture (Hosts): the name of a drawing in docs/map/hardware (shapes.psd1). Each
+#   host with Uplink = 'switch' needs one. The order of these hosts is the order of
+#   the ports of the switch (Faginux, 2026-12-12).
 # - Tagline and Hardware (server hosts): the text of the host card on the poster
 #   (tools/homelab-map/Export-HomelabPoster.ps1). Read on 2026-10-26 with lscpu,
 #   free, lsblk (the-grid, scope) and Get-CimInstance, Get-PhysicalDisk (ARCADE).
 # - Hardware.Volumes (ARCADE): one entry for each disk letter. The poster does not use it.
+#   tools/homelab-map/Export-HomelabV4.ps1 draws docs/map/homelab-v4.svg from it.
+#   Media = HDD or SSD. Slot (NVMe only) = M2_1 (CPU), M2_2 or M2_3 (chipset) on the
+#   MSI MEG X570 Unify. C from the PCIe path, S and T from Faginux, 2026-12-12.
 #   Read on 2026-09-03 with Get-PhysicalDisk and Get-Partition (TOPOGRAFIA-DISCHI.md, section 1).
 #   Read again on 2026-12-06: row C added (system disk), role of S corrected.
 #   It keeps the model, the bus, the size and the role. It has no used or free space and no
@@ -47,6 +53,7 @@
         @{
             Id = 'arcade'; Name = 'ARCADE'; Kind = 'server'; Os = 'Windows 11 Pro'
             Lan = '192.0.2.10'; Tailnet = '198.51.100.10'; Docker = $true; Ssh = @(); Uplink = 'switch'
+            Picture = 'tower'; Detail = 'Lian Li O11 Dynamic XL · MSI MEG X570 Unify'
             Icon = 'windows11'
             Role = 'Docker Desktop, GPU jobs (Tdarr, Immich ML), bare-metal Plex and *arr apps'
             Tagline = 'Media + GPU'
@@ -59,22 +66,23 @@
                     @{ Label = 'USB';       Value = '2 x 4 TB HDD + 2 TB SSD' }
                 )
                 Volumes = @(
-                    @{ Letter = 'A'; Model = 'ST22000NM000C-3WC103';    Bus = 'SATA'; SizeTb = 22; Role = 'Radarr root' }
-                    @{ Letter = 'B'; Model = 'ST18000NM000J-2TV103';    Bus = 'SATA'; SizeTb = 18; Role = 'Sonarr root' }
-                    @{ Letter = 'C'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'System (Windows 11)' }
-                    @{ Letter = 'D'; Model = 'TOSHIBA EXTERNAL_USB';    Bus = 'USB';  SizeTb = 4;  Role = 'Radarr root, external disk' }
-                    @{ Letter = 'F'; Model = 'Samsung SSD 870 QVO 4TB'; Bus = 'SATA'; SizeTb = 4;  Role = 'Sonarr root' }
-                    @{ Letter = 'G'; Model = 'WD My Passport 25E2';     Bus = 'USB';  SizeTb = 4;  Role = 'Sonarr root, external disk' }
-                    @{ Letter = 'H'; Model = 'Samsung SSD 860 EVO 1TB'; Bus = 'SATA'; SizeTb = 1;  Role = 'Radarr root' }
-                    @{ Letter = 'I'; Model = 'Samsung PSSD T7';         Bus = 'USB';  SizeTb = 2;  Role = 'Sonarr root, external disk' }
-                    @{ Letter = 'S'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; SizeTb = 1;  Role = 'Repo, Docker appdata, scripts, Tdarr, games' }
-                    @{ Letter = 'T'; Model = 'Lexar SSD NM7A1 1TB';     Bus = 'NVMe'; SizeTb = 1;  Role = 'qBittorrent downloads and seeding' }
+                    @{ Letter = 'A'; Model = 'ST22000NM000C-3WC103';    Bus = 'SATA'; Media = 'HDD'; SizeTb = 22; Role = 'Radarr root' }
+                    @{ Letter = 'B'; Model = 'ST18000NM000J-2TV103';    Bus = 'SATA'; Media = 'HDD'; SizeTb = 18; Role = 'Sonarr root' }
+                    @{ Letter = 'C'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; Media = 'SSD'; Slot = 'M2_1'; SizeTb = 1;  Role = 'System (Windows 11)' }
+                    @{ Letter = 'D'; Model = 'TOSHIBA EXTERNAL_USB';    Bus = 'USB';  Media = 'HDD'; SizeTb = 4;  Role = 'Radarr root, external disk' }
+                    @{ Letter = 'F'; Model = 'Samsung SSD 870 QVO 4TB'; Bus = 'SATA'; Media = 'SSD'; SizeTb = 4;  Role = 'Sonarr root' }
+                    @{ Letter = 'G'; Model = 'WD My Passport 25E2';     Bus = 'USB';  Media = 'HDD'; SizeTb = 4;  Role = 'Sonarr root, external disk' }
+                    @{ Letter = 'H'; Model = 'Samsung SSD 860 EVO 1TB'; Bus = 'SATA'; Media = 'SSD'; SizeTb = 1;  Role = 'Radarr root' }
+                    @{ Letter = 'I'; Model = 'Samsung PSSD T7';         Bus = 'USB';  Media = 'SSD'; SizeTb = 2;  Role = 'Sonarr root, external disk' }
+                    @{ Letter = 'S'; Model = 'Sabrent Rocket 4.0 1TB';  Bus = 'NVMe'; Media = 'SSD'; Slot = 'M2_2'; SizeTb = 1;  Role = 'Repo, Docker appdata, scripts, Tdarr, games' }
+                    @{ Letter = 'T'; Model = 'Lexar SSD NM7A1 1TB';     Bus = 'NVMe'; Media = 'SSD'; Slot = 'M2_3'; SizeTb = 1;  Role = 'qBittorrent downloads and seeding' }
                 )
             }
         }
         @{
             Id = 'the-grid'; Name = 'the-grid'; Kind = 'server'; Os = 'Debian 13'
             Lan = '192.0.2.20'; Tailnet = '198.51.100.20'; Docker = $true; Ssh = @('the-grid', 'the-grid-ts'); Uplink = 'switch'
+            Picture = 'the-grid'; Detail = 'GMKtec NucBox G11'
             Icon = 'debian'
             Role = 'Public edge (Caddy + CrowdSec) and most services'
             Tagline = 'Edge + apps'
@@ -86,6 +94,7 @@
         @{
             Id = 'scope'; Name = 'scope'; Kind = 'server'; Os = 'Debian 13 (aarch64)'
             Lan = '192.0.2.30'; Tailnet = '198.51.100.30'; Docker = $true; Ssh = @('scope', 'scope-ts'); Uplink = 'switch'
+            Picture = 'argon'; Detail = 'Argon ONE M.2 case'
             Icon = 'raspberrypi'
             Role = 'Beszel hub, Homepage, komodo-watchdog (experimental node)'
             Tagline = 'Monitoring'
@@ -97,28 +106,28 @@
         @{
             Id = 'router'; Name = 'Asus GT-AX6000'; Kind = 'network'; Os = 'Asuswrt-Merlin'
             Lan = '192.0.2.1'; Docker = $false
-            Icon = 'asus-router'
+            Icon = 'asus-router'; Picture = 'router'
             Role = 'Gateway, PPPoE, DNS (NextDNS), port forward 443 to the-grid'
             Detail = 'Asuswrt-Merlin 3006.102.9 · gateway'
         }
         @{
             Id = 'ont'; Name = 'Nokia G-010G-T'; Kind = 'network'; Docker = $false
             Role = 'ONT of ISP (in the box of the ISP). The WAN port of the router connects to it. Data from Faginux, 2026-10-26.'
-            Detail = 'ONT · fibre to Ethernet'
+            Detail = 'ONT · fibre to Ethernet'; Picture = 'ont'
         }
         @{
             Id = 'switch'; Name = 'QNAP QSW-1105-5T'; Kind = 'network'; Docker = $false; Uplink = 'router'; UplinkLabel = '2.5G port'; Detail = 'Switch · 5 x 2.5 GbE'
-            Icon = 'qnap'
+            Icon = 'qnap'; Picture = 'switch'
             Role = 'Unmanaged switch, 5 ports 2.5GbE, on the 2.5G port of the router. Ports: ARCADE, the-grid, scope, Shield TV Pro, PlayStation 4 Pro.'
         }
         @{
             Id = 'shield-tv'; Name = 'NVIDIA Shield TV Pro'; Kind = 'client'; Docker = $false; Uplink = 'switch'
-            Icon = 'nvidia'
+            Icon = 'nvidia'; Picture = 'shield'; Detail = 'TV player'
             Role = 'TV player'
         }
         @{
             Id = 'ps4-pro'; Name = 'PlayStation 4 Pro'; Kind = 'client'; Docker = $false; Uplink = 'switch'
-            Icon = 'playstation'
+            Icon = 'playstation'; Picture = 'ps4'; Detail = 'Game console'
             Role = 'Game console'
         }
         @{
@@ -221,6 +230,11 @@
            Stack = 'nodes/the-grid/scrutiny'; Homepage = 'Scrutiny'
            Role = 'Disk health (S.M.A.R.T.) of the 3 hosts. Hub, and the collector of the NVMe of the-grid.'
            Containers = @(@{ Name = 'scrutiny'; State = 'running' }) }
+        # Pocket ID (PLAN-POCKET-ID.md), since 2026-12-11: sign-in with passkeys for the apps (OIDC).
+        @{ Id = 'pocket-id'; Name = 'Pocket ID'; Host = 'the-grid'; Kind = 'container'; Icon = 'pocket-id'
+           Stack = 'nodes/the-grid/pocket-id'
+           Role = 'OIDC provider, passkeys only.'
+           Containers = @(@{ Name = 'pocket-id'; State = 'running' }) }
 
         # --- ARCADE: containers ---
         @{ Id = 'immich'; Name = 'Immich'; Host = 'arcade'; Kind = 'container'; Icon = 'immich'
@@ -328,6 +342,8 @@
            Note = 'Spoolman has no login. basic_auth in Caddy since 2026-10-27 (credentials outside the repo).' }
         @{ Hostname = 'seerr.homelab.example';     Service = 'seerr';       Via = 'caddy'; Backend = '198.51.100.20:5055'; Exposure = 'public-crowdsec'
            Note = 'Public since 2026-10-27 (Faginux). Before, tailnet only.' }
+        @{ Hostname = 'id.homelab.example';        Service = 'pocket-id';   Via = 'caddy'; Backend = '198.51.100.20:1411'; Exposure = 'public-crowdsec'
+           Note = 'Public since 2026-12-14 (Faginux, P7 of PLAN-POCKET-ID.md). Before (2026-12-11 to 2026-12-14): tailnet only.' }
         # immich: public, but DNS only (the Cloudflare proxy limits a request body to 100 MB).
         @{ Hostname = 'immich.homelab.example';    Service = 'immich';      Via = 'caddy'; Backend = '192.0.2.10:2283';  Exposure = 'public-crowdsec'; Dns = 'public-ip'
            Note = 'Public since 2026-10-27 (Faginux), for the phone backup with no VPN. DNS only to the public IP, kept current by dynamic_dns in Caddy. Before (2026-10-20 to 2026-10-27): tailnet only.' }

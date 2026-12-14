@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Export-HomelabPoster.ps1  -  v1.0  (2026-10-26)
+  Export-HomelabPoster.ps1  -  v2.0  (2026-12-12)
   Makes docs/map/homelab-poster.svg: one page with all the homelab, in the
   style of a poster. The data comes from the inventory (docs/map/inventory.psd1),
   the icons from docs/map/icons, the colours from the theme of HomelabMap.psm1.
@@ -8,14 +8,13 @@
 
   The layout of the poster, from the top:
     header   title and four numbers (hosts, RAM, containers, routes)
-    network  the chain of Hosts links to the router (ISP, ONT), the router,
-             then the switch and the Wi-Fi
-    access   one chip for each kind of route, with the number of routes
+    wiring   the drawings of the hardware (docs/map/hardware) with their cables:
+             ISP, ONT, router, switch, the devices on the switch, the Wi-Fi
+    routes   one chip for each kind of route, with the number of routes
     hosts    one card for each server: hardware, then the services by kind
              (containers, bare metal, jobs, Scheduled Tasks)
     backup   the jobs of Backups, under the host of Layout.Poster.BackupUnder
     pipeline the steps of Layout.Poster.Pipeline, in the shortest column
-    devices  the clients and devices, in one row
     footer   date and source
   The last card of each column becomes taller, so that the columns end on one line.
 
@@ -34,6 +33,7 @@
 param(
     [string]$InventoryPath = (Join-Path $PSScriptRoot '..\..\docs\map\inventory.psd1'),
     [string]$IconDirectory = (Join-Path $PSScriptRoot '..\..\docs\map\icons'),
+    [string]$HardwareDirectory = (Join-Path $PSScriptRoot '..\..\docs\map\hardware'),
     [string]$OutputPath    = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-poster.svg'),
     [switch]$ShowAddress
 )
@@ -130,14 +130,6 @@ function Add-Line {
     [CmdletBinding()]
     param([double]$X1, [double]$Y1, [double]$X2, [double]$Y2, [string]$Color = $Theme.TileBorder, [double]$Width = 1.5)
     [void]$svg.AppendLine("<line x1=`"$X1`" y1=`"$Y1`" x2=`"$X2`" y2=`"$Y2`" stroke=`"$Color`" stroke-width=`"$Width`"/>")
-}
-
-function Add-Arrow {
-    <# A horizontal arrow from X1 to X2 at Y. #>
-    [CmdletBinding()]
-    param([double]$X1, [double]$X2, [double]$Y, [string]$Color = $Theme.Primary)
-    Add-Line -X1 $X1 -Y1 $Y -X2 ($X2 - 2) -Y2 $Y -Color $Color -Width 2
-    [void]$svg.AppendLine("<path d=`"M $($X2 - 9) $($Y - 5) L $X2 $Y L $($X2 - 9) $($Y + 5)`" fill=`"none`" stroke=`"$Color`" stroke-width=`"2`"/>")
 }
 
 function Get-Initial {
@@ -387,33 +379,6 @@ function Add-BackupCard {
     return Add-CardFrame -Start $start -X $X -Y $Y -Width $Width -Height ($cursor - $Y + $pad - 12)
 }
 
-function Add-DeviceStrip {
-    <# The clients and devices in one row, across the poster. Returns the height. #>
-    [CmdletBinding()]
-    param([double]$X, [double]$Y, [double]$Width)
-
-    $devices = @($inventory.Hosts | Where-Object { $_.Kind -in 'client', 'device' })
-    if ($devices.Count -eq 0) { return 0 }
-    $pad   = 22
-    $start = $svg.Length
-    Add-Box -X ($X - 1) -Y ($Y + 20) -Width 4 -Height 20 -Radius 1 -Fill $Theme.Primary
-    Add-SectionLabel -X ($X + $pad) -Y ($Y + 34) -Text 'Clients + devices' -Color $Theme.Primary
-    $slot = ($Width - 2 * $pad) / $devices.Count
-    for ($index = 0; $index -lt $devices.Count; $index++) {
-        $device = $devices[$index]
-        $slotX  = $X + $pad + $index * $slot
-        $uplink = Get-UplinkName -Id $device.Uplink
-        if ($device.Tailnet) { $uplink += ' · TAILNET' }
-        Add-Icon -Name $device.Icon -Label $device.Name -X $slotX -Y ($Y + 54) -Size 28 -Color $Theme.Primary
-        $size = Get-FitSize -Text $device.Name -MaxWidth ($slot - 52) -Sizes @(14, 13, 12) -Bold
-        Add-Text -X ($slotX + 40) -Y ($Y + 67) -Text (Get-FitText -Text $device.Name -Size $size -MaxWidth ($slot - 52) -Bold) -Size $size -Weight '600'
-        Add-Text -X ($slotX + 40) -Y ($Y + 85) -Text $uplink -Size 10.5 -Color $Theme.Muted -Monospace
-    }
-    $height = 108
-    [void]$svg.Insert($start, "<rect x=`"$X`" y=`"$Y`" width=`"$Width`" height=`"$height`" rx=`"14`" fill=`"$CardFill`" stroke=`"$($Theme.TileBorder)`" stroke-width=`"1.5`"/>`n")
-    return $height
-}
-
 function Add-PipelineCard {
     <#
     The card "Media pipeline": the steps of Layout.Poster.Pipeline from the top
@@ -450,14 +415,120 @@ function Add-PipelineCard {
     return Add-CardFrame -Start $start -X $X -Y $Y -Width $Width -Height ($cursor - $Y + $pad - 14)
 }
 
-function Get-UplinkName {
+function Add-Cable {
+    <# A network cable through the points, with a gap around it and a dot at the last point. #>
     [CmdletBinding()]
-    param([string]$Id)
-    $node = @($inventory.Nodes) + @($inventory.Hosts) | Where-Object { $_.Id -eq $Id } | Select-Object -First 1
-    if (-not $node) { return '' }
-    if ($node.Kind -eq 'wireless') { return 'WI-FI' }
-    if ($node.Kind -eq 'network') { return 'SWITCH' }
-    return $node.Name.ToUpperInvariant()
+    param([object[]]$Point, [string]$Color = $Theme.Primary, [string]$Dash = '')
+
+    $data = Get-HomelabWirePath -Point $Point
+    $end  = $Point[$Point.Count - 1]
+    $line = if ($Dash) { " stroke-dasharray=`"$Dash`"" } else { '' }
+    [void]$svg.AppendLine("<path d=`"$data`" fill=`"none`" stroke=`"$($Theme.Background)`" stroke-width=`"8`"/>")
+    [void]$svg.AppendLine("<path d=`"$data`" fill=`"none`" stroke=`"$Color`" stroke-width=`"3`"$line/>")
+    [void]$svg.AppendLine("<circle cx=`"$($end[0])`" cy=`"$($end[1])`" r=`"3.5`" fill=`"$Color`"/>")
+}
+
+function Add-Shape {
+    <# A drawing of docs/map/hardware at X, Y. Returns its anchors. #>
+    [CmdletBinding()]
+    param([string]$Name, [double]$X, [double]$Y)
+
+    $shape = Get-HomelabShape -Directory $HardwareDirectory -Name $Name -X $X -Y $Y
+    [void]$svg.AppendLine($shape.Svg)
+    return $shape.Anchor
+}
+
+function Get-DeviceDetail {
+    <# The second line under a drawing. With -ShowAddress, also the LAN address. #>
+    [CmdletBinding()]
+    param([hashtable]$Item)
+
+    $parts = @($(if ($Item.Detail) { $Item.Detail } else { $Item.Os }), $(if ($ShowAddress) { $Item.Lan }))
+    return ($parts | Where-Object { $_ }) -join ' · '
+}
+
+function Add-WiringView {
+    <#
+    The hardware and its cables: the provider, the ONT, the router, the switch,
+    the devices with Uplink = switch (in the order of the ports, which is the
+    order of the inventory) and the Wi-Fi devices. Returns the Y below the view.
+    #>
+    [CmdletBinding()]
+    param([double]$Top)
+
+    $ont      = $chain | Where-Object { $_.Id -ne $router.Id -and $_.Picture } | Select-Object -Last 1
+    $provider = $chain | Where-Object { $_.Id -ne $router.Id -and $_.Id -ne $ont.Id } | Select-Object -First 1
+
+    $routerPort = Add-Shape -Name $router.Picture -X 360 -Y $Top
+    Add-Text -X 760 -Y ($Top + 90) -Text $router.Name -Size 20 -Weight '700'
+    Add-Text -X 760 -Y ($Top + 111) -Text (Get-DeviceDetail -Item $router) -Size 12 -Color $Theme.Muted -Monospace
+
+    # ONT, with the fibre of the provider.
+    if ($ont) {
+        $ontPort = Add-Shape -Name $ont.Picture -X $Margin -Y ($Top + 46)
+        Add-Text -X ($Margin + 85) -Y ($Top + 16) -Text $ont.Name -Size 17 -Weight '700' -Anchor middle
+        Add-Text -X ($Margin + 85) -Y ($Top + 34) -Text (Get-DeviceDetail -Item $ont) -Size 11 -Color $Theme.Muted -Anchor middle -Monospace
+        $fibre = $ontPort.Fibre
+        Add-Cable -Point @($fibre, @($fibre[0], ($Top + 182)), @(312, ($Top + 182)), @(312, ($Top - 10))) -Color $Theme.Accent -Dash '7 5'
+        if ($provider) {
+            $label = (@($provider.Name, $provider.Detail) | Where-Object { $_ }) -join ' · '
+            Add-Text -X 320 -Y ($Top - 6) -Text $label -Size 11 -Color $Theme.Accent -Monospace
+        }
+        $wan = $routerPort.Wan
+        Add-Cable -Point @($wan, @($wan[0], ($Top + 206)), @($ontPort.Lan[0], ($Top + 206)), $ontPort.Lan)
+    }
+
+    # Wi-Fi: the mark of the router and one pill for each device.
+    $wireless = @($inventory.Hosts | Where-Object { $_.Uplink -eq $wifi.Id })
+    Add-WifiMark -X 1032 -Y ($Top + 30) -Size 56 -Color $Theme.Network
+    Add-Text -X 1060 -Y ($Top + 104) -Text $wifi.Name -Size 13 -Color $Theme.Network -Weight '700' -Anchor middle
+    for ($index = 0; $index -lt $wireless.Count; $index++) {
+        $pillY = $Top + 4 + $index * 42
+        $name  = $wireless[$index].Name
+        if ($wireless[$index].Tailnet) { $name += ' · tailnet' }
+        Add-Box -X ($Width - $Margin - 300) -Y $pillY -Width 300 -Height 32 -Radius 16 -Fill $Theme.Panel -Stroke $Theme.Network
+        Add-Text -X ($Width - $Margin - 150) -Y ($pillY + 21) -Text $name -Size 13 -Weight '600' -Anchor middle
+    }
+
+    $switchTop  = $Top + 270
+    $switchPort = Add-Shape -Name $switch.Picture -X 380 -Y $switchTop
+    Add-Text -X 725 -Y ($switchTop + 34) -Text $switch.Name -Size 20 -Weight '700'
+    Add-Text -X 725 -Y ($switchTop + 55) -Text (Get-DeviceDetail -Item $switch) -Size 12 -Color $Theme.Muted -Monospace
+    $lan = $routerPort.Lan
+    Add-Cable -Point @($lan, @($lan[0], ($Top + 225)), @($switchPort.In[0], ($Top + 225)), $switchPort.In)
+
+    # The devices on the switch: the drawings stand on one line.
+    $devices = @($inventory.Hosts | Where-Object { $_.Uplink -eq $switch.Id })
+    $size = foreach ($device in $devices) {
+        if (-not $device.Picture) { throw "'$($device.Id)' is on the switch and has no Picture in the inventory" }
+        Get-HomelabShape -Directory $HardwareDirectory -Name $device.Picture
+    }
+    $gap    = ($Width - 2 * $Margin - ($size | Measure-Object -Property Width -Sum).Sum) / [math]::Max(1, $devices.Count - 1)
+    $ground = $Top + 780
+    $left   = $Margin
+    $cables = for ($index = 0; $index -lt $devices.Count; $index++) {
+        $from = $switchPort["Port$($index + 1)"]
+        if (-not $from) { throw "The drawing of the switch has no port $($index + 1)" }
+        $anchor = Add-Shape -Name $devices[$index].Picture -X ([math]::Round($left, 1)) -Y ($ground - $size[$index].Height)
+        $center = $left + $size[$index].Width / 2
+        $name   = ($devices[$index].Name -replace '\s*\(.*\)\s*$', '').Trim()
+        Add-Text -X $center -Y ($ground + 26) -Text $name -Size 17 -Weight '700' -Anchor middle
+        Add-Text -X $center -Y ($ground + 44) -Text (Get-DeviceDetail -Item $devices[$index]) -Size 11 -Color $Theme.Muted -Anchor middle -Monospace
+        $left += $size[$index].Width + $gap
+        [pscustomobject]@{ From = $from; To = $anchor.Eth }
+    }
+
+    # No crossing: the outer cable of each direction turns first.
+    $toLeft  = @($cables | Where-Object { $_.To[0] -lt $_.From[0] } | Sort-Object { $_.From[0] })
+    $toRight = @($cables | Where-Object { $_.To[0] -ge $_.From[0] } | Sort-Object { $_.From[0] } -Descending)
+    foreach ($group in $toLeft, $toRight) {
+        for ($rank = 0; $rank -lt @($group).Count; $rank++) {
+            $cable = @($group)[$rank]
+            $turn  = $switchTop + 62 + 26 + $rank * 30
+            Add-Cable -Point @($cable.From, @($cable.From[0], $turn), @($cable.To[0], $turn), $cable.To)
+        }
+    }
+    return $ground + 70
 }
 
 # --- Data for the header and the network ---
@@ -512,45 +583,14 @@ for ($index = 0; $index -lt $stats.Count; $index++) {
     Add-Text -X ($statX + 2) -Y ($y + 88) -Text $stats[$index].Label -Size 11 -Color $Theme.Muted -Weight '700' -Monospace -Spacing 2
 }
 
-# --- Network row: the chain to the router, then the switch and the Wi-Fi ---
+# --- Wiring view: the hardware and its cables ---
 
-$y          = 175
-$rowHeight  = 84
-$arrowGap   = 40
-$groupWidth = 440
-$cardWidth  = ($Width - 2 * $Margin - $groupWidth - $chain.Count * $arrowGap) / $chain.Count
-$cardX      = $Margin
-foreach ($item in $chain) {
-    Add-Box -X $cardX -Y $y -Width $cardWidth -Height $rowHeight -Radius 12 -Fill $CardFill -Stroke $Theme.TileBorder -StrokeWidth 1.5
-    Add-Icon -Name $item.Icon -Label $item.Name -X ($cardX + 20) -Y ($y + 22) -Size 40 -Color $Theme.Primary
-    $titleSize = Get-FitSize -Text $item.Name -MaxWidth ($cardWidth - 90) -Sizes @(19, 17, 16) -Bold
-    Add-Text -X ($cardX + 76) -Y ($y + 38) -Text (Get-FitText -Text $item.Name -Size $titleSize -MaxWidth ($cardWidth - 90) -Bold) -Size $titleSize -Weight '700'
-    $sub = @($(if ($item.Detail) { $item.Detail } else { $item.Os }), $(if ($ShowAddress) { $item.Lan })) | Where-Object { $_ }
-    Add-Text -X ($cardX + 76) -Y ($y + 61) -Text (Get-FitText -Text ($sub -join ' · ') -Size 13 -MaxWidth ($cardWidth - 90)) -Size 13 -Color $Theme.Muted
-    Add-Arrow -X1 ($cardX + $cardWidth + 6) -X2 ($cardX + $cardWidth + $arrowGap - 6) -Y ($y + $rowHeight / 2)
-    $cardX += $cardWidth + $arrowGap
-}
-$groupX = $cardX
-Add-Box -X $groupX -Y $y -Width $groupWidth -Height $rowHeight -Radius 12 -Fill $CardFill -Stroke $Theme.TileBorder -StrokeWidth 1.5
-$wifiCount = @($inventory.Hosts | Where-Object { $_.Uplink -eq $wifi.Id }).Count
-$switchSub = if ($switch.Detail) { $switch.Detail.ToUpperInvariant() } else { 'SWITCH' }
-$network = @(
-    @{ Icon = $switch.Icon; Name = $switch.Name; Sub = $switchSub; Wifi = $false }
-    @{ Icon = $null; Name = $wifi.Name; Sub = "WI-FI · $wifiCount DEVICES"; Wifi = $true }
-)
-$slot = ($groupWidth - 20) / $network.Count
-for ($index = 0; $index -lt $network.Count; $index++) {
-    $slotX = $groupX + 20 + $index * $slot
-    if ($network[$index].Wifi) { Add-WifiMark -X $slotX -Y ($y + 22) -Size 36 -Color $Theme.Network }
-    else { Add-Icon -Name $network[$index].Icon -Label $network[$index].Name -X $slotX -Y ($y + 24) -Size 34 }
-    Add-Text -X ($slotX + 50) -Y ($y + 40) -Text (Get-FitText -Text $network[$index].Name -Size 16 -MaxWidth ($slot - 60) -Bold) -Size 16 -Weight '700'
-    Add-Text -X ($slotX + 50) -Y ($y + 60) -Text (Get-FitText -Text $network[$index].Sub -Size 10.5 -MaxWidth ($slot - 60) -Monospace -Spacing 1) -Size 10.5 -Color $Theme.Muted -Weight '700' -Monospace -Spacing 1
-}
+$y = Add-WiringView -Top 190
 
-# --- Access row: one chip for each kind of route ---
+# --- Routes: one chip for each kind of route ---
 
-$busY = $y + $rowHeight + 22
-$y    = $busY + 22
+Add-SectionLabel -X $Margin -Y ($y + 12) -Text 'Routes' -Color $Theme.Primary
+$y += 26
 $chips = @(
     @{ Key = 'public-crowdsec';  Color = $Theme.Primary; Icon = $cloudflare.Icon; Text = 'Public · Cloudflare + CrowdSec' }
     @{ Key = 'tailnet-enforced'; Color = $Theme.Private; Icon = $tailscale.Icon;  Text = 'Tailnet only · remote_ip' }
@@ -558,13 +598,10 @@ $chips = @(
     @{ Key = 'dns-only';         Color = $Theme.Alarm;   Icon = $null;            Text = 'Private by DNS only' }
 )
 $chipWidth = ($Width - 2 * $Margin - ($chips.Count - 1) * 20) / $chips.Count
-Add-Line -X1 ($groupX + $groupWidth / 2) -Y1 ($y - 44) -X2 ($groupX + $groupWidth / 2) -Y2 $busY
-Add-Line -X1 ($Margin + $chipWidth / 2) -Y1 $busY -X2 ($Width - $Margin - $chipWidth / 2) -Y2 $busY
 for ($index = 0; $index -lt $chips.Count; $index++) {
     $chipX = $Margin + $index * ($chipWidth + 20)
     $count = [int]$routeKind[$chips[$index].Key]
     $faded = if ($count -eq 0) { 0.45 } else { 1 }
-    Add-Line -X1 ($chipX + $chipWidth / 2) -Y1 $busY -X2 ($chipX + $chipWidth / 2) -Y2 $y
     [void]$svg.AppendLine("<g opacity=`"$faded`">")
     Add-Box -X $chipX -Y $y -Width $chipWidth -Height 46 -Radius 10 -Fill $CardFill -Stroke $chips[$index].Color -StrokeWidth 1.5
     Add-Text -X ($chipX + 16) -Y ($y + 29) -Text ('{0:00}' -f $count) -Size 15 -Color $chips[$index].Color -Weight '700' -Monospace
@@ -579,18 +616,11 @@ for ($index = 0; $index -lt $chips.Count; $index++) {
 
 # --- Host cards, the backup card and the pipeline card ---
 
-$y          = $y + 46
-$busY       = $y + 22
-$cardsTop   = $busY + 22
+$cardsTop   = $y + 46 + $ColumnGap
 $columnX    = @($Margin, ($Margin + $ColumnWidth[0] + $ColumnGap), ($Margin + $ColumnWidth[0] + $ColumnWidth[1] + 2 * $ColumnGap))
 $accents    = @($Theme.Accent, $Theme.Secondary, $Theme.Private)
 $columnEnd  = @($cardsTop, $cardsTop, $cardsTop)
 $columnLast = @($null, $null, $null)
-Add-Line -X1 ($columnX[0] + $ColumnWidth[0] / 2) -Y1 $busY -X2 ($columnX[2] + $ColumnWidth[2] / 2) -Y2 $busY
-for ($index = 0; $index -lt [math]::Min(3, $servers.Count); $index++) {
-    $centerX = $columnX[$index] + $ColumnWidth[$index] / 2
-    Add-Line -X1 $centerX -Y1 $busY -X2 $centerX -Y2 $cardsTop
-}
 $columnOfHost = @{}
 for ($index = 0; $index -lt $servers.Count; $index++) {
     $column = $index % 3
@@ -617,10 +647,9 @@ foreach ($card in $columnLast) {
 }
 foreach ($card in $script:CardFrame) { [void]$svg.Replace($card.Token, [string]$card.Height) }
 
-# --- Clients and devices, then the footer ---
+# --- Footer ---
 
 $y = $bottom + $ColumnGap
-$y += (Add-DeviceStrip -X $Margin -Y $y -Width ($Width - 2 * $Margin)) + $ColumnGap
 
 $y -= 10
 Add-Line -X1 $Margin -Y1 $y -X2 ($Width - $Margin) -Y2 $y -Color $Theme.TileBorder -Width 1

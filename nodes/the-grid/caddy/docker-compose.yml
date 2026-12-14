@@ -43,7 +43,7 @@ services:
     # 2026-11-01 (no new Caddy release). The digest before was 659fc7f9.
     # 2026-11-10: 2.11.7 -> 2.11.9 (notes of 2.11.8 and 2.11.9 read). Hosts with "/" or
     # "\" or only dots get 400 on all protocols. Fixes for FastCGI only (not used here).
-    image: serfriz/caddy-cloudflare-ddns-crowdsec:2.11.9@sha256:33723f9d6b83db205817a84e3551300edaeea37ad0d20f5b55e3c579dc7df655
+    image: serfriz/caddy-cloudflare-ddns-crowdsec:2.11.9@sha256:134017e0ce11bf433295a6d04ec51f68ad75fab08f407bb074983aa2f30dd447
     container_name: caddy
     restart: unless-stopped
     ports:
@@ -84,7 +84,7 @@ services:
     # new tag + digest, dry-run, recreate with the OK of the operator.
     # 2026-10-30: v1.8.1 -> v1.8.2 (notes read: no breaking change; the file datasource, the only one
     # we use, gets a fix for half-written lines).
-    image: crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
     container_name: crowdsec
     restart: unless-stopped
     volumes:

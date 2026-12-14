@@ -160,6 +160,17 @@
                 }
         }
 
+        # Pocket ID (PLAN-POCKET-ID.md), phase B: public, Cloudflare proxy and
+        # CrowdSec. header_up: Pocket ID gets one address, the client IP that Caddy
+        # found (Cf-Connecting-Ip behind Cloudflare).
+        @pocketid host id.homelab.example
+        handle @pocketid {
+                crowdsec
+                reverse_proxy 198.51.100.20:1411 {
+                        header_up X-Forwarded-For {client_ip}
+                }
+        }
+
         # Immich - public since 2026-10-27 (Faginux), for the phone backup with no
         # VPN. DNS only (grey cloud): the record holds the public IP of the home,
         # and the dynamic_dns block above keeps it current. The Cloudflare proxy
@@ -284,6 +295,15 @@
         }
         handle @forgejo {
                 reverse_proxy 198.51.100.20:3000
+        }
+
+        # Bustepaga: private, tailnet only.
+        @bustepaga {
+                host buste.homelab.example
+                remote_ip 100.64.0.0/10
+        }
+        handle @bustepaga {
+                reverse_proxy 198.51.100.20:8030
         }
 
         # === Fallback ===

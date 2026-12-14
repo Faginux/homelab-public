@@ -15,7 +15,8 @@ and `scope`.
 | `New-HomelabMap.ps1` | Makes the pages Edge, Hosts and Media of `docs/map/homelab-map.drawio` from the inventory. For the page Media it uses the layout `horizontalFlow` of draw.io Desktop (`-MediaLayout`, an empty value keeps a simple layout). A missing page gets a full layout. On a page that is there, it only adds the missing items. `-View` selects the pages. `-Force` makes the pages of `-View` again from zero, and their changes by hand are lost. `-Force` without `-View` stops with an error. `-Restyle` applies the theme (`$script:Theme` in `HomelabMap.psm1`) to the pages that are there. It changes the style and the label of each item, the title, the legend and the background. It does not move an item or change a bend point. `-WhatIf` writes nothing. |
 | `Test-HomelabMap.ps1` | Compares the inventory with the real homelab and with the drawing. Read the next section. |
 | `Export-HomelabMap.ps1` | Exports each page of the drawing to `docs/map/homelab-map-<page>.svg`, then runs `Export-HomelabPoster.ps1` (`-SkipPoster` skips it). Needs draw.io Desktop (`winget install --id JGraph.Draw --exact`). |
-| `Export-HomelabPoster.ps1` | Makes `docs/map/homelab-poster.svg` from the inventory. The poster is one page: the network, the kinds of routes, a card for each server, the media pipeline and the devices. Writes the SHA-256 of the inventory into the SVG for the test. The poster is public: no IP address and no path. `-ShowAddress` adds the addresses for a private copy (do not commit it). Needs no draw.io and no network. |
+| `Export-HomelabPoster.ps1` | Makes `docs/map/homelab-poster.svg` from the inventory. The poster is one page: the hardware with its cables, the kinds of routes, a card for each server, the backups and the media pipeline. Writes the SHA-256 of the inventory into the SVG for the test. The poster is public: no IP address and no path. `-ShowAddress` adds the addresses for a private copy (do not commit it). Needs no draw.io and no network. |
+| `Export-HomelabV4.ps1` | Makes `docs/map/homelab-v4.svg` from `Hardware.Volumes`: the board of ARCADE and each disk. Writes the SHA-256 of the inventory for the test. `Export-HomelabMap.ps1` runs it with the poster. Needs no draw.io and no network. |
 | `Sync-HomelabMapIcon.ps1` | Downloads the icons of `docs/map/icons/icons.psd1` from their pinned commits. Rejects an SVG with active content. `-WhatIf` writes nothing. |
 
 ## Test-HomelabMap.ps1
@@ -31,7 +32,7 @@ The script writes one object for each finding: `Check`, `Severity`, `Item`, `Det
 | PORT | One TCP connection to each route backend and each `Endpoint`. The script sends no data. |
 | HOMEPAGE | The cards of `nodes/scope/homepage/conf/services.yaml`: `siteMonitor` and `href`. |
 | DRAWING | The items with `map_id` on each page (Edge, Hosts, Media): missing items, old items, duplicates and a missing page. Since v1.1 also the two ends of each line: a route, uplink or link must connect the items that the inventory gives. |
-| POSTER | Since v1.2: `docs/map/homelab-poster.svg` exists and its SHA-256 of the inventory is the hash of the inventory now. A different hash means that the poster is older than the inventory. Each `CalendarKey` of `Backups` must be in `CALENDARIO-OPERAZIONI.md`. |
+| POSTER | Since v1.2: `docs/map/homelab-poster.svg` and `docs/map/homelab-v4.svg` exist and the SHA-256 of the inventory in each file is the hash of the inventory now. A different hash means that the file is older than the inventory. Each `CalendarKey` of `Backups` must be in `CALENDARIO-OPERAZIONI.md`. |
 
 | Severity | Meaning |
 |---|---|

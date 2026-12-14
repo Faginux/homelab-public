@@ -71,5 +71,7 @@
         # Added on 2026-12-06 for Sauron (PLAN-SAURON.md).
         @{ Name = 'uptime-kuma';  Source = 'dashboard-icons';    File = 'uptime-kuma';  Format = 'svg' }
         @{ Name = 'scrutiny';     Source = 'dashboard-icons';    File = 'scrutiny';     Format = 'svg' }
+        # Added on 2026-12-11 for Pocket ID (PLAN-POCKET-ID.md). Dark shape: light tile.
+        @{ Name = 'pocket-id';    Source = 'dashboard-icons';    File = 'pocket-id';    Format = 'svg'; Tile = 'light' }
     )
 }

@@ -18,9 +18,9 @@
     HOMEPAGE  the cards of nodes/scope/homepage/conf/services.yaml
     DRAWING   the items with "map_id" in docs/map/homelab-map.drawio, and
               the two ends of each edge (v1.1)
-    POSTER    docs/map/homelab-poster.svg was made from the inventory as it
-              is now (the SHA-256 in the poster, v1.2), and each backup job
-              of the inventory is in CALENDARIO-OPERAZIONI.md
+    POSTER    docs/map/homelab-poster.svg and docs/map/homelab-v4.svg were made
+              from the inventory as it is now (the SHA-256 in each file, v1.2),
+              and each backup job of the inventory is in CALENDARIO-OPERAZIONI.md
 
   Output: one object for each finding, with Check, Severity, Item and Detail.
     ERROR  the script could not read a source
@@ -44,6 +44,7 @@ param(
     [string]$HomepageServicesPath = (Join-Path $PSScriptRoot '..\..\nodes\scope\homepage\conf\services.yaml'),
     [string]$DrawingPath          = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-map.drawio'),
     [string]$PosterPath           = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-poster.svg'),
+    [string]$V4Path               = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-v4.svg'),
     [string]$CalendarPath         = (Join-Path $PSScriptRoot '..\..\CALENDARIO-OPERAZIONI.md'),
 
     [ValidateSet('Caddy', 'Exposure', 'Dns', 'Runtime', 'Port', 'Homepage', 'Drawing', 'Poster')]
@@ -357,20 +358,23 @@ if ('Drawing' -notin $Skip) {
 
 # --- POSTER: the poster was made from the inventory as it is now ---
 if ('Poster' -notin $Skip) {
-    $posterName = Split-Path $PosterPath -Leaf
-    if (-not (Test-Path -LiteralPath $PosterPath)) {
-        Add-Finding POSTER WARN $posterName 'no poster. Run Export-HomelabPoster.ps1'
-    }
-    else {
-        # Export-HomelabPoster.ps1 writes the hash in a comment near the start of the file.
-        $head = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $PosterPath).Path)
+    $now = (Get-FileHash -LiteralPath $InventoryPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    foreach ($picture in @(
+            @{ Path = $PosterPath; Script = 'Export-HomelabPoster.ps1' }
+            @{ Path = $V4Path;     Script = 'Export-HomelabV4.ps1' })) {
+        $pictureName = Split-Path $picture.Path -Leaf
+        if (-not (Test-Path -LiteralPath $picture.Path)) {
+            Add-Finding POSTER WARN $pictureName "no file. Run $($picture.Script)"
+            continue
+        }
+        # The export script writes the hash in a comment near the start of the file.
+        $head = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $picture.Path).Path)
         $head = $head.Substring(0, [math]::Min(600, $head.Length))
-        $now  = (Get-FileHash -LiteralPath $InventoryPath -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($head -notmatch 'inventory-sha256: ([0-9a-f]{64})') {
-            Add-Finding POSTER WARN $posterName 'the poster has no inventory hash. Run Export-HomelabPoster.ps1'
+            Add-Finding POSTER WARN $pictureName "the file has no inventory hash. Run $($picture.Script)"
         }
         elseif ($Matches[1] -ne $now) {
-            Add-Finding POSTER WARN $posterName 'the poster is older than the inventory. Run Export-HomelabPoster.ps1'
+            Add-Finding POSTER WARN $pictureName "the file is older than the inventory. Run $($picture.Script)"
         }
     }
 

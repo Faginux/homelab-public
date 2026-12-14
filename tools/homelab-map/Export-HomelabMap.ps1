@@ -3,7 +3,8 @@
   Export-HomelabMap.ps1  -  v1.1  (2026-10-26)
   Exports each page of docs/map/homelab-map.drawio to an SVG file in docs/map
   (homelab-map-<page>.svg) with the draw.io Desktop command line. Then it makes
-  the poster (Export-HomelabPoster.ps1, -SkipPoster to skip it). README files
+  the poster and the view of ARCADE (Export-HomelabPoster.ps1 and
+  Export-HomelabV4.ps1, -SkipPoster to skip them). README files
   show these SVG files. Run it after each change to the drawing or to the
   inventory, and commit the drawing and the SVG files together.
 
@@ -54,4 +55,8 @@ for ($index = 0; $index -lt $pages.Count; $index++) {
 if (-not $SkipPoster -and $PSCmdlet.ShouldProcess('homelab-poster.svg', 'Make the poster')) {
     $poster = & (Join-Path $PSScriptRoot 'Export-HomelabPoster.ps1') -OutputPath (Join-Path ([System.IO.Path]::GetFullPath($OutputDirectory)) 'homelab-poster.svg')
     [pscustomobject]@{ Page = 'Poster'; File = $poster.File; Bytes = $poster.Bytes }
+}
+if (-not $SkipPoster -and $PSCmdlet.ShouldProcess('homelab-v4.svg', 'Make the view of ARCADE')) {
+    $view = & (Join-Path $PSScriptRoot 'Export-HomelabV4.ps1') -OutputPath (Join-Path ([System.IO.Path]::GetFullPath($OutputDirectory)) 'homelab-v4.svg')
+    [pscustomobject]@{ Page = 'V4'; File = $view.File; Bytes = $view.Bytes }
 }

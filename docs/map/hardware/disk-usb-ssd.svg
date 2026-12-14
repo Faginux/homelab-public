@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="92" viewBox="0 0 128 92">
+<!-- External SSD (USB). Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<rect x="20" y="0" width="88" height="92" rx="14" fill="#163F53" stroke="#00E5FF" stroke-width="2"/>
+<text x="64" y="48" font-family="Segoe UI" font-size="22" font-weight="800" fill="#E6F1FF" text-anchor="middle">SSD</text>
+<circle cx="64" cy="72" r="4" fill="#00E5FF" stroke="none" stroke-width="1.5"/>
+</svg>

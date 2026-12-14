@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Invoke-KometaRun.ps1  -  v1.7  (2026-11-29).
+  Invoke-KometaRun.ps1  -  v1.8  (2026-12-12).
   The ONLY place from which Kometa starts automatically. It is an exception to
   the "Regola numero uno" (rule number one) that the operator authorized (refer
   to the CLAUDE.md of the repo). The Scheduled Tasks start it through
@@ -55,6 +55,9 @@
   v1.7 (2026-11-29) - New-ItaOverlay.ps1 now runs in each Quick run, also for
   the movie libraries (ita-movies.yml).
 
+  v1.8 (2026-12-12) - with Kometa v2.5.5 only, adds docker-compose.nfo-patch.yml.
+  It mounts a patched module that maps the Plex NFO series agent GUIDs.
+
   Made with Claude Code (Anthropic).
 #>
 [CmdletBinding()]
@@ -73,6 +76,7 @@ $MutexName    = 'Global\KometaRun'
 $Image        = 'kometateam/kometa'
 $PinnedMajor  = 2
 $DefaultTag   = 'v2.5.2'     # the same as the default in docker-compose.yml
+$NfoPatchTag  = 'v2.5.5'     # the only version that gets docker-compose.nfo-patch.yml
 $VersionFile  = Join-Path $RunLogDir 'kometa-version.json'
 $IssueStateFile = Join-Path $RunLogDir 'kometa-known-issues.json'
 $UmtkStackDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'umtk'
@@ -304,7 +308,12 @@ try {
 
     Push-Location -LiteralPath $StackDir
     try {
-        & docker compose run --rm -T kometa @kometaArgs 2>&1 |
+        # The NFO patch replaces one module of the image. Use it only with the
+        # version that it comes from.
+        $composeFiles = @('-f', 'docker-compose.yml')
+        if ($ver.current -eq $NfoPatchTag) { $composeFiles += @('-f', 'docker-compose.nfo-patch.yml') }
+
+        & docker compose @composeFiles run --rm -T kometa @kometaArgs 2>&1 |
             ForEach-Object { "$_" } |
             Where-Object { $_ -notmatch '(?i)token|apikey' } |
             Set-Content -LiteralPath $runLog -Encoding UTF8

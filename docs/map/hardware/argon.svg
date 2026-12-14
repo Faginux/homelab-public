@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="112" viewBox="0 0 260 112">
+<!-- Raspberry Pi 4 in an Argon ONE M.2 case, rear view. Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 44 0 H 216 L 260 44 H 0 Z" fill="#12384A" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 92 0 L 70 44 M 168 0 L 190 44 M 130 0 V 44" fill="none" stroke="#2B6680" stroke-width="1" stroke-linejoin="round" />
+<path d="M 38 32 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 222 32 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 43 29 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 217 29 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 48 26 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 212 26 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 53 23 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 207 23 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 58 20 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 202 20 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 63 17 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 197 17 l -13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 0 44 H 260 V 98 L 244 112 H 16 L 0 98 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 14 60 h 22 v 6 l -4 4 h -14 l -4 -4 Z" fill="#071822" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 42 60 h 22 v 6 l -4 4 h -14 l -4 -4 Z" fill="#071822" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="72" y="61" width="14" height="7" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
+<path d="M 75 64.5 H 83" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
+<circle cx="100" cy="65" r="5" fill="#071822" stroke="#8FB8CC" stroke-width="1.5"/>
+<circle cx="118" cy="65" r="6" fill="#071822" stroke="#FF3CAC" stroke-width="1.5"/>
+<rect x="136" y="56" width="22" height="8" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
+<path d="M 139 60.0 H 155" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="136" y="70" width="22" height="8" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
+<path d="M 139 74.0 H 155" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="164" y="56" width="22" height="8" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 167 60.0 H 183" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="164" y="70" width="22" height="8" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 167 74.0 H 183" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="204" y="55" width="32" height="27" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 208 79 V 62 H 211 V 59 H 229 V 62 H 232 V 79" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="207.5" cy="58.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<path d="M 175 88 v 14 h 34" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linejoin="round" />
+<text x="160" y="104" font-family="Cascadia Mono" font-size="10" font-weight="700" fill="#00E5FF" text-anchor="end">M.2</text>
+</svg>

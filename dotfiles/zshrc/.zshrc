@@ -1,7 +1,8 @@
 eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
 
-export EDITOR="nano"
+export EDITOR="micro"
+export VISUAL="$EDITOR"
 export SUDO_EDITOR="$EDITOR"
 
 HISTFILE=~/.history

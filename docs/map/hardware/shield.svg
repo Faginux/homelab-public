@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="66" viewBox="0 0 192 66">
+<!-- NVIDIA Shield TV Pro, rear view. Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 8 20 L 184 0 L 192 8 V 58 L 182 66 H 30 L 0 44 V 26 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 8 26 L 186 10" fill="none" stroke="#44C412" stroke-width="2" stroke-linejoin="round" />
+<path d="M 10 32 H 52" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 10 38 H 52" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 10 44 H 52" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
+<rect x="62" y="36" width="22" height="9" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 65 40.5 H 81" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="92" y="36" width="22" height="9" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 95 40.5 H 111" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 122 35 h 24 v 6 l -4 4 h -16 l -4 -4 Z" fill="#071822" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="152" y="30" width="22" height="19" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 156 46 V 37 H 159 V 34 H 167 V 37 H 170 V 46" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="155.5" cy="33.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<rect x="178" y="36" width="10" height="7" rx="1" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
+</svg>

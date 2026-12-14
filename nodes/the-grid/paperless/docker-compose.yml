@@ -105,7 +105,7 @@ services:
     # version. enable=false: the operator does the next bumps by hand after a test.
     # 2026-10-29: 4.1.0 -> 4.2.0 (notes read: breaking changes only in /unpack, in the
     # config JSON and in the Java API; paperless uses none of them).
-    image: docker.io/apache/tika:4.2.0
+    image: docker.io/apache/tika:4.3.0
     container_name: paperless-tika
     restart: unless-stopped
     labels:
@@ -128,7 +128,8 @@ services:
     # updates only, no DB migration, no breaking change, no new setting. 3.4.2 makes the
     # index init wait for the Tesseract language install). The pin now has a digest: it is
     # the digest of the multi-arch index, read from the registry on 2026-11-04.
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.4.2@sha256:d704e84f88300eb6ab001ab15720a2330ff99169cf9f94d6b8fcc44b63a84c84
+    # 2026-12-14: 3.4.2 -> 3.6.0 (notes of 3.5.0 and 3.6.0 read: see PAPERLESS_ALLOWED_HOSTS below).
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0
     container_name: paperless-ngx
     restart: unless-stopped
     depends_on:
@@ -175,6 +176,9 @@ services:
       - PAPERLESS_OCR_LANGUAGE=${PAPERLESS_OCR_LANGUAGE}
       - PAPERLESS_OCR_LANGUAGES=${PAPERLESS_OCR_LANGUAGES}
       - PAPERLESS_URL=${PAPERLESS_URL}
+      # Since 3.5.0 Paperless accepts only the host of PAPERLESS_URL and loopback.
+      # bustepaga calls the API on this IP address.
+      - PAPERLESS_ALLOWED_HOSTS=198.51.100.20
       - PAPERLESS_USE_X_FORWARD_HOST=${PAPERLESS_USE_X_FORWARD_HOST}
       - PAPERLESS_PROXY_SSL_HEADER=${PAPERLESS_PROXY_SSL_HEADER}
       - PAPERLESS_TRUSTED_PROXIES=${PAPERLESS_TRUSTED_PROXIES}

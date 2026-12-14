@@ -25,6 +25,8 @@ flow. Faginux arranged the page Edge by hand (M4). All use the synthwave theme (
 | `homelab-map.drawio` | The drawing. Open it with draw.io Desktop. Each item has the custom property `map_id`. |
 | `homelab-map-edge.svg`, `homelab-map-hosts.svg`, `homelab-map-media.svg` | The export of each page. `tools/homelab-map/Export-HomelabMap.ps1` makes them. |
 | `homelab-poster.svg` | The poster. `tools/homelab-map/Export-HomelabPoster.ps1` makes it from the inventory. `Export-HomelabMap.ps1` runs it too. Do not change it by hand. |
+| `homelab-v4.svg` | The inside of ARCADE: the board and each disk. `tools/homelab-map/Export-HomelabV4.ps1` makes it from the inventory. Private: it is not in the public repo. |
+| `hardware/` | The drawings of the devices and of the disks (original simple shapes), and `shapes.psd1` with their sizes and the anchors of the cables. |
 | `icons/` | The icons of the drawing, and `icons.psd1` with the source and the pinned commit of each icon. |
 
 The scripts are in `tools/homelab-map`. Read `tools/homelab-map/README.md`.
@@ -93,12 +95,11 @@ The poster is one page, from the top:
 | Part | Content |
 |---|---|
 | Header | The number of server hosts, their RAM, the containers and the routes. |
-| Network | The chain to the router (the ISP, the ONT), the router, then the switch and the Wi-Fi. The `Detail` key of each item gives the second line. |
-| Access | One chip for each kind of route, with the number of routes. The colours are the colours of the lines on the page Edge. |
+| Wiring | The drawings of the hardware with their cables: the ISP, the ONT, the router and the switch. Below are the devices on the switch, in the order of its ports (the order of the inventory). The Wi-Fi devices are on the right. `Picture` selects the drawing, `Detail` gives the second line. |
+| Routes | One chip for each kind of route, with the number of routes. The colours are the colours of the lines on the page Edge. |
 | Host cards | One card for each server: OS, role, CPU and RAM, disks, then the services by kind (containers, bare metal, jobs, Scheduled Tasks). `×N` is the number of containers. A dashed, pale tile is a stopped service (a rollback copy). |
 | Backup | Under the-grid (`Layout.Poster.BackupUnder`): the backup jobs of `Backups` in the inventory, with the time, the hosts, the retention and `age` for an encrypted copy. The data comes from `CALENDARIO-OPERAZIONI.md`. |
 | Media pipeline | The steps from a request to the film in Plex (`Layout.Poster.Pipeline` in the inventory). The page Media gives each link. |
-| Clients + devices | The devices on the switch and on the Wi-Fi. |
 
 The poster in the repo is **public** (2026-10-26): it shows no IP address and no path. Read
 `PIANO-REPO-PUBBLICO.md`. For a private copy with the LAN and tailnet addresses, run
@@ -107,6 +108,11 @@ Do not commit that copy.
 
 When a backup job changes, change `CALENDARIO-OPERAZIONI.md` and `Backups` in the inventory in the
 same commit. The test gives a warning when the `CalendarKey` of a job is not in the calendar.
+
+`homelab-v4.svg` shows each disk of `Hardware.Volumes` in its place: NVMe in its M.2 slot
+(`Slot`), SATA in the drive bay, USB outside the case. When a disk changes, change the inventory,
+then run `./tools/homelab-map/Export-HomelabV4.ps1`. The board has four SATA ports and the
+drawing has three USB ports: with more disks the script stops with an error.
 
 The hardware facts are in the inventory (`Hardware` of each server). They do not change by
 themselves: when you change a disk or the RAM, change the inventory.
@@ -182,6 +188,9 @@ When you move a line in draw.io, do not release an end of the line in an empty a
 disconnects from its item: the line stays on the page, but it does not move with the item. Make
 sure that the end of the line shows a blue outline on the item before you release it. The test
 shows a disconnected line as a warning ("the edge connects ...").
+
+Do not release an item on a line. draw.io splits the line into two lines, and one of the two lines
+has no `map_id`. This occurred on 2026-12-11 with the route of Yamtrack (`556b86f`).
 
 ## Known findings (2026-10-20)
 

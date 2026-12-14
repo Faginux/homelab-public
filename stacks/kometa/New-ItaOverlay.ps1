@@ -230,8 +230,9 @@ foreach ($grp in ($shows | Group-Object Label, Top | Sort-Object Name)) {
     if ($tvdb) { [void]$sb.AppendLine("    tvdb_show: $($tvdb -join ', ')") }
     if ($tmdb) { [void]$sb.AppendLine("    tmdb_show: $($tmdb -join ', ')") }
 
-    # Kometa v2.5.5 cannot map a series that has a Plex NFO agent GUID. Thus
-    # tvdb_show and tmdb_show do not find it. For these series, also search by
+    # Kometa v2.5.5 cannot map a series that has a Plex NFO agent GUID without
+    # the patch of docker-compose.nfo-patch.yml. Without it, tvdb_show and
+    # tmdb_show do not find the series. For these series, also search by
     # exact title and year. Kometa adds the results of all the builders.
     $byTitle = @($grp.Group | Where-Object ByTitle | Sort-Object Title, Year -Unique)
     if ($byTitle) {

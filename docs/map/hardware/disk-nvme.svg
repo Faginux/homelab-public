@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="46" viewBox="0 0 300 46">
+<!-- M.2 NVMe SSD. Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 14 0 H 300 V 15 A 8 8 0 0 0 300 31 V 46 H 14 Z" fill="#12384A" stroke="#44C412" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 5.0 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 9.5 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 14.0 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 18.5 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 23.0 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 27.5 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 36.5 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2 41.0 h 12" fill="none" stroke="#FCD303" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="96" y="8" width="54" height="30" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<rect x="156" y="8" width="54" height="30" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<rect x="222" y="8" width="62" height="30" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+</svg>

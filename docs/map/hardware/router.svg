@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="162" viewBox="0 0 380 162">
+<!-- Asus GT-AX6000, rear view. Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 54.5 92 L 17.0 6 L 27.0 6 L 69.5 92 Z" fill="#163F53" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 62 82 L 26.8 16.32" fill="none" stroke="#FF3CAC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 310.5 92 L 353.0 6 L 363.0 6 L 325.5 92 Z" fill="#163F53" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 318 82 L 353.2 16.32" fill="none" stroke="#FF3CAC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 38.0 100 L 0.0 40 L 8.0 40 L 50.0 100 Z" fill="#163F53" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 44 90 L 8.8 47.2" fill="none" stroke="#FF3CAC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 330.0 100 L 372.0 40 L 380.0 40 L 342.0 100 Z" fill="#163F53" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 336 90 L 371.2 47.2" fill="none" stroke="#FF3CAC" stroke-width="2" stroke-linejoin="round" />
+<path d="M 40 82 H 340 L 368 112 L 346 146 H 34 L 12 112 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 52 90 H 328" fill="none" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<path d="M 112 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 123 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 134 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 145 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 156 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 167 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 178 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 189 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 200 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 211 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 222 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 233 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 244 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<path d="M 255 84 l -5 8" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="40" y="102" width="300" height="34" rx="3" fill="#12384A" stroke="#2B6680" stroke-width="1.5" />
+<rect x="50" y="112" width="8" height="16" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
+<path d="M 53 120.0 H 55" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="64" y="112" width="8" height="16" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 67 120.0 H 69" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="84" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
+<path d="M 88 124 V 117 H 91 V 114 H 97 V 117 H 100 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="106" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
+<path d="M 110 124 V 117 H 113 V 114 H 119 V 117 H 122 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="128" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
+<path d="M 132 124 V 117 H 135 V 114 H 141 V 117 H 144 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="150" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
+<path d="M 154 124 V 117 H 157 V 114 H 163 V 117 H 166 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="188" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 192 124 V 117 H 195 V 114 H 201 V 117 H 204 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="191.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<rect x="224" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 228 124 V 117 H 231 V 114 H 237 V 117 H 240 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="227.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<text x="127" y="156" font-family="Cascadia Mono" font-size="10" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN 1-4 · 1G</text>
+<text x="198" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">WAN</text>
+<text x="234" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">2.5G</text>
+<rect x="268" y="115" width="16" height="9" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
+<circle cx="308" cy="119" r="6" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+</svg>

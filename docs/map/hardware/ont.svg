@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="106" viewBox="0 0 170 106">
+<!-- Nokia G-010G-T, top and rear view. Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<path d="M 14 0 H 156 L 170 66 H 0 Z" fill="#12384A" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 20 34 Q 110 26 142 66" fill="none" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
+<circle cx="40" cy="14" r="2.5" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<text x="40" y="28" font-family="Cascadia Mono" font-size="7" font-weight="400" fill="#8FB8CC" text-anchor="middle">PWR</text>
+<circle cx="70" cy="14" r="2.5" fill="#071822" stroke="none" stroke-width="1.5"/>
+<text x="70" y="28" font-family="Cascadia Mono" font-size="7" font-weight="400" fill="#8FB8CC" text-anchor="middle">ALM</text>
+<circle cx="100" cy="14" r="2.5" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<text x="100" y="28" font-family="Cascadia Mono" font-size="7" font-weight="400" fill="#8FB8CC" text-anchor="middle">PON</text>
+<circle cx="130" cy="14" r="2.5" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<text x="130" y="28" font-family="Cascadia Mono" font-size="7" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN</text>
+<rect x="0" y="66" width="170" height="40" rx="3" fill="#163F53" stroke="#2B6680" stroke-width="2" />
+<circle cx="22" cy="86" r="6" fill="#E6F1FF" stroke="none" stroke-width="1.5"/>
+<circle cx="48" cy="86" r="7" fill="#071822" stroke="#8FB8CC" stroke-width="1.5"/>
+<rect x="78" y="75" width="28" height="22" rx="2" fill="#071822" stroke="#FC9803" stroke-width="1.6" />
+<path d="M 82 94 V 82 H 85 V 79 H 99 V 82 H 102 V 94" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="81.5" cy="78.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+<rect x="124" y="75" width="28" height="22" rx="2" fill="#1C7A3A" stroke="#44C412" stroke-width="1.5" />
+<rect x="132" y="80" width="12" height="12" rx="1" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
+</svg>

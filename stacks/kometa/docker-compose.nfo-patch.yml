@@ -1,0 +1,10 @@
+# Override for Kometa v2.5.5 only. It adds support for the Plex NFO series agent
+# (backport of Kometa PR #3880). Invoke-KometaRun.ps1 adds this file only when
+# the current tag is v2.5.5. Thus a newer image keeps its own module.
+# For a run by hand (the image below keeps the tag and the module together):
+#   docker compose -f docker-compose.yml -f docker-compose.nfo-patch.yml run --rm kometa
+services:
+  kometa:
+    image: kometateam/kometa:v2.5.5
+    volumes:
+      - ./patches/convert-2.5.5.py:/modules/convert.py:ro

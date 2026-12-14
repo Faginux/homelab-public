@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="122" viewBox="0 0 92 122">
+<!-- 2.5 inch SSD (SATA). Original drawing: simple shapes, no vendor artwork.
+     The anchors of the cables are in shapes.psd1. The colours are the colours of the theme. -->
+<rect x="0" y="0" width="92" height="122" rx="8" fill="#163F53" stroke="#FF3CAC" stroke-width="2"/>
+<circle cx="9" cy="9" r="3" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<circle cx="83" cy="9" r="3" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<circle cx="9" cy="96" r="3" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<circle cx="83" cy="96" r="3" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<path d="M 40 24 h 12 l -6 8 z" fill="#FF3CAC" stroke="#FF3CAC" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="46" y="66" font-family="Segoe UI" font-size="24" font-weight="800" fill="#E6F1FF" text-anchor="middle">SSD</text>
+<rect x="16" y="108" width="60" height="14" rx="1" fill="#071822" stroke="#2B6680" stroke-width="1.5"/>
+<path d="M 22 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 28 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 34 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 40 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 46 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 52 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 58 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 64 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 70 111 v 9" fill="none" stroke="#FCD303" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

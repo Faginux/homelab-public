@@ -54,7 +54,7 @@ services:
       - S:/github/homelab/stacks/recyclarr/configs:/config/configs:ro
 
   apprise:
-    image: caronc/apprise:2.2.0
+    image: caronc/apprise:2.4.0
     container_name: recyclarr-apprise
     restart: unless-stopped
     environment:

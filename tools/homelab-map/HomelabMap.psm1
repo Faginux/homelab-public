@@ -734,6 +734,79 @@ function Test-HomelabTcpPort {
     }
 }
 
+function Get-HomelabShape {
+    <#
+    .SYNOPSIS
+    Gives one drawing of docs/map/hardware, placed at X, Y: the SVG fragment and
+    the anchors of shapes.psd1 as absolute points.
+    .OUTPUTS
+    An object with Svg, Width, Height and Anchor (name -> x, y). An unknown name
+    stops with an error.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Directory,
+
+        [Parameter(Mandatory)]
+        [string]$Name,
+
+        [double]$X = 0,
+
+        [double]$Y = 0
+    )
+
+    $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path $Directory 'shapes.psd1') -ErrorAction Stop
+    $shape = $manifest.Shapes[$Name]
+    if (-not $shape) { throw "No drawing '$Name' in $(Join-Path $Directory 'shapes.psd1')" }
+
+    $text = Get-Content -LiteralPath (Join-Path $Directory "$Name.svg") -Raw -ErrorAction Stop
+    $body = [regex]::Match($text, '(?s)<svg\b[^>]*>(.*)</svg>').Groups[1].Value
+    $body = ($body -replace '(?s)<!--.*?-->', '' -replace "`r`n", "`n").Trim()
+
+    $anchor = @{}
+    foreach ($key in $shape.Anchor.Keys) {
+        $anchor[$key] = @(($X + $shape.Anchor[$key][0]), ($Y + $shape.Anchor[$key][1]))
+    }
+    [pscustomobject]@{
+        Svg    = "<g transform=`"translate($X $Y)`">`n$body`n</g>"
+        Width  = $shape.Width
+        Height = $shape.Height
+        Anchor = $anchor
+    }
+}
+
+function Get-HomelabWirePath {
+    <#
+    .SYNOPSIS
+    Gives the SVG path data of a cable through a list of points (x, y), with a
+    round corner at each point between the two ends.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [object[]]$Point,
+
+        [double]$Radius = 10
+    )
+
+    $data = "M $($Point[0][0]) $($Point[0][1])"
+    for ($index = 1; $index -lt $Point.Count - 1; $index++) {
+        $corner = $Point[$index]
+        $side = foreach ($other in $Point[$index - 1], $Point[$index + 1]) {
+            # The cables have horizontal and vertical parts only.
+            $length = [math]::Abs($other[0] - $corner[0]) + [math]::Abs($other[1] - $corner[1])
+            $step = if ($length) { [math]::Min($Radius, $length / 2) / $length } else { 0 }
+            '{0} {1}' -f ($corner[0] + ($other[0] - $corner[0]) * $step).ToString([cultureinfo]::InvariantCulture),
+                         ($corner[1] + ($other[1] - $corner[1]) * $step).ToString([cultureinfo]::InvariantCulture)
+        }
+        $data += " L $($side[0]) Q $($corner[0]) $($corner[1]) $($side[1])"
+    }
+    $last = $Point[$Point.Count - 1]
+    return "$data L $($last[0]) $($last[1])"
+}
+
 function Get-HomelabIconDataUri {
     <#
     .SYNOPSIS
@@ -772,8 +845,10 @@ Export-ModuleMember -Function @(
     'Get-HomelabLightTileIcon'
     'Get-HomelabRouteDnsKind'
     'Get-HomelabRouteSource'
+    'Get-HomelabShape'
     'Get-HomelabTheme'
     'Get-HomelabViewItem'
+    'Get-HomelabWirePath'
     'Import-HomelabInventory'
     'Resolve-HomelabPublicName'
     'Test-HomelabIpInCidr'
