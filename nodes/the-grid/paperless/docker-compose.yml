@@ -129,7 +129,10 @@ services:
     # index init wait for the Tesseract language install). The pin now has a digest: it is
     # the digest of the multi-arch index, read from the registry on 2026-11-04.
     # 2026-12-14: 3.4.2 -> 3.6.0 (notes of 3.5.0 and 3.6.0 read: see PAPERLESS_ALLOWED_HOSTS below).
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0
+    # 2026-12-15: 3.6.0 -> 3.6.1 (notes read: bug fixes, Django and filelock security bumps; no DB
+    # migration, no breaking change, no new setting). Digest is the multi-arch index, read from the
+    # registry on 2026-12-15.
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056
     container_name: paperless-ngx
     restart: unless-stopped
     depends_on:

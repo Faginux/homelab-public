@@ -235,6 +235,11 @@
            Stack = 'nodes/the-grid/pocket-id'
            Role = 'OIDC provider, passkeys only.'
            Containers = @(@{ Name = 'pocket-id'; State = 'running' }) }
+        # Forgejo (PLAN-FORGEJO.md), since 2026-12-11: private Git server with push mirrors to GitHub.
+        @{ Id = 'forgejo'; Name = 'Forgejo'; Host = 'the-grid'; Kind = 'container'; Icon = 'forgejo'
+           Stack = 'nodes/the-grid/forgejo'
+           Role = 'Self-hosted Git server (origin for homelab and project-tracker, push mirrors to GitHub).'
+           Containers = @(@{ Name = 'forgejo'; State = 'running' }) }
 
         # --- ARCADE: containers ---
         @{ Id = 'immich'; Name = 'Immich'; Host = 'arcade'; Kind = 'container'; Icon = 'immich'
@@ -304,6 +309,9 @@
         @{ Id = 'ollama'; Name = 'Ollama'; Host = 'arcade'; Kind = 'baremetal'
            Endpoint = '127.0.0.1:11434'
            Note = 'Local LLM engine (NSSM service under LocalService, loopback only, no cloud). Bridge: tools/localllm.' }
+        @{ Id = 'hermes'; Name = 'Hermes Desktop'; Host = 'arcade'; Kind = 'baremetal'; Icon = 'hermes'
+           Role = 'Agentic orchestrator (Claude Pro, agy and claude subagents, Telegram bot, Android app).'
+           Note = 'Official Nous Research MSIX (PLAN-HERMES.md). Silent Session 1 host gateway, Pocket ID OIDC.' }
 
         # --- ARCADE: Scheduled Tasks of the media pipeline (page Media) ---
         @{ Id = 'task-tmm-watcher'; Name = 'TMM-Plex-Watcher'; Host = 'arcade'; Kind = 'task'; TaskName = 'TMM-Plex-Watcher'
@@ -361,6 +369,11 @@
         # Sauron, since 2026-12-06. Kuma (status page) and Scrutiny have no login: private only.
         @{ Hostname = 'uptime.homelab.example';    Service = 'uptime-kuma'; Via = 'caddy'; Backend = '198.51.100.20:3001'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
         @{ Hostname = 'scrutiny.homelab.example';  Service = 'scrutiny';    Via = 'caddy'; Backend = '198.51.100.20:8085'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
+        # Forgejo (PLAN-FORGEJO.md, 2026-12-11) and Hermes Desktop (PLAN-HERMES.md, 2026-12-17): tailnet only.
+        @{ Hostname = 'git.homelab.example';       Service = 'forgejo';     Via = 'caddy'; Backend = '198.51.100.20:3000'; Exposure = 'tailnet-enforced'; Dns = 'tailnet'
+           Note = 'Git over SSH connects directly to port 2222 of the-grid without Caddy.' }
+        @{ Hostname = 'hermes.homelab.example';    Service = 'hermes';      Via = 'caddy'; Backend = '198.51.100.10:9120';   Exposure = 'tailnet-enforced'; Dns = 'tailnet'
+           Note = 'Tailnet only (PLAN-HERMES.md H5). Pocket ID OIDC passkey sign-in for web and Android app.' }
 
         # Direct DNS record to the Tailscale IP of the host, no Caddy.
         @{ Hostname = 'nomachine.homelab.example'; Service = 'nomachine';   Via = 'direct'; From = 'tailscale'; Backend = '198.51.100.10:4000'; Exposure = 'dns-only' }

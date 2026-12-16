@@ -73,5 +73,8 @@
         @{ Name = 'scrutiny';     Source = 'dashboard-icons';    File = 'scrutiny';     Format = 'svg' }
         # Added on 2026-12-11 for Pocket ID (PLAN-POCKET-ID.md). Dark shape: light tile.
         @{ Name = 'pocket-id';    Source = 'dashboard-icons';    File = 'pocket-id';    Format = 'svg'; Tile = 'light' }
+        # Added on 2026-12-17 for Forgejo (PLAN-FORGEJO.md) and Hermes Desktop (PLAN-HERMES.md).
+        @{ Name = 'forgejo';      Source = 'dashboard-icons';    File = 'forgejo';      Format = 'svg' }
+        @{ Name = 'hermes';       Source = 'dashboard-icons';    File = 'hermes';       Format = 'svg'; Tile = 'light' }
     )
 }

@@ -306,6 +306,19 @@
                 reverse_proxy 198.51.100.20:8030
         }
 
+        # Hermes Agent Webapp and mobile app backend (PLAN-HERMES.md): private,
+        # tailnet only. Backend runs on the Tailscale IP of ARCADE with
+        # Pocket ID OIDC sign-in. flush_interval -1 keeps streaming replies live.
+        @hermes {
+                host hermes.homelab.example
+                remote_ip 100.64.0.0/10
+        }
+        handle @hermes {
+                reverse_proxy 198.51.100.10:9120 {
+                        flush_interval -1
+                }
+        }
+
         # === Fallback ===
         handle {
                 respond "Not found" 404
