@@ -29,6 +29,37 @@ only. Plan: `PIANO-RELEASE-CHECK.md`.
 | `any` | any newer version | calendar versions (`bitwarden/lite`) |
 | `rebuild` | none, only a new digest for the same tag | `umtk` (`latest` with a digest) |
 
+## What is sent (since 2026-12-17)
+
+`notify_safe` in `config.json` is `false`. A safe update and a rebuild of the same tag make **no
+message**. The journal still shows them (`journalctl -u release-check | grep news`). The tool sends:
+
+- a new major (`🆕 major a → b`), once for each new result;
+- `ERRORE nome: <cause>` when a registry does not answer;
+- `Rientrato` for an image that had a reported major or error.
+
+A message with only majors has no block to paste. Set `notify_safe` to `true` to get the old
+behavior (every safe update and rebuild, with the block to paste). When you switch the mode, the
+saved state of the other mode is ignored: the switch makes no message by itself.
+
+**Security alert (since 2026-12-17).** A safe update makes a message **even in quiet mode** when the
+release notes of one release in the range (after the pin, up to the safe version) have `CVE-`,
+`GHSA-`, `vulnerab`, `security` or `RCE`. The message shows `🛡️ sicurezza: v3.4.3 (RCE)` and the
+block to paste. The tool reads the `notes` URL of the image (GitHub only: MariaDB and MongoDB have
+no scan). It asks GitHub once for each repository in a run, with no credential (60 requests an
+hour). If GitHub does not answer, the journal has `warning: release notes ... not read`. That is
+never an `ERRORE` and never a failed run. The word list is wide on purpose: a false positive
+costs one message, a miss costs more. The first live test (2026-12-17) flagged Komodo 2.4.0 for
+"connection security", a feature and not a fix.
+
+**Rebuild notice.** An image with `"notify_rebuild": true` in `config.json` keeps its rebuild
+message in quiet mode, with the block to paste. Today this is `serfriz/caddy-cloudflare-ddns-crowdsec`:
+the maintainer rebuilds the tag on the 1st of each month. A new key in `config.json` breaks the
+old binary (`DisallowUnknownFields`), so install the binary before you pull on the-grid.
+
+**Nobody applies the silent updates.** The tool only reads. Safe updates stay in the compose files
+until a person or a job bumps the pin.
+
 ## Message
 
 The message uses the Telegram HTML parse mode. There is one block for each image, then the plain
@@ -94,6 +125,10 @@ go build -trimpath -ldflags '-s -w' -o $env:TEMP\release-check .
 Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
 scp $env:TEMP\release-check the-grid:/tmp/release-check
 ```
+
+`-json` prints the images with news as JSON on stdout (name, places, pin, safe, major, security,
+error) and exits. It sends no message, saves no state and needs no secret. The log goes to stderr.
+The weekly task reads this output (`PLAN-RELEASE-AUTOUPDATE.md`).
 
 Flags: `-repo` (root of the clone, default `.`), `-config`, `-secrets-dir`, `-state` (default
 `$STATE_DIRECTORY/state.json`), `-host-label`, `-dry-run` (or `DRY_RUN=1`).

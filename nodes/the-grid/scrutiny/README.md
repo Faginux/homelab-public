@@ -6,7 +6,7 @@ Uptime Kuma watches the services.
 
 | Item | Value |
 |---|---|
-| Image | `ghcr.io/analogj/scrutiny:v0.10.0-omnibus` (pinned by digest) |
+| Image | `ghcr.io/analogj/scrutiny:v0.11.0-omnibus` (pinned by digest) |
 | Web and API | `198.51.100.20:8085` (Tailscale IP only), route `scrutiny.homelab.example` (private, `remote_ip`) |
 | Data | `/srv/docker/scrutiny/config`, `/srv/docker/scrutiny/influxdb` |
 | Login | **None.** The API can delete a device. Never publish the port on another IP. |

@@ -132,7 +132,9 @@ services:
     # 2026-12-15: 3.6.0 -> 3.6.1 (notes read: bug fixes, Django and filelock security bumps; no DB
     # migration, no breaking change, no new setting). Digest is the multi-arch index, read from the
     # registry on 2026-12-15.
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056
+    # 2026-12-17: 3.6.1 -> 3.6.2 (notes read: bug fixes only, no DB migration, no breaking change, no
+    # new setting). Digest is the multi-arch index, read from the registry on 2026-12-17.
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
     container_name: paperless-ngx
     restart: unless-stopped
     depends_on:

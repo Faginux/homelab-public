@@ -8,8 +8,8 @@
 #    - ARCADE: tools/scrutiny-windows/ (Windows binary, Scheduled Task)
 #
 #  Decisions:
-#   - Image pinned to v0.10.0-omnibus by the digest of the multi-arch index
-#     (read from the registry on 2026-12-06).
+#   - Image pinned to v0.11.0-omnibus by the digest of the multi-arch index
+#     (read from the registry on 2026-12-17; v0.10.0 on 2026-12-06).
 #   - Web port on the Tailscale IP of the-grid only. Scrutiny has no login, and its
 #     API can delete a device. Port 8085 because 8080 is Bitwarden. InfluxDB
 #     (8086) stays inside the container: no `ports` line for it.
@@ -23,7 +23,7 @@
 #     reason to keep secrets out of the environment.
 #   - The collector of this host runs at 11:12 every day (COLLECTOR_CRON_
 #     SCHEDULE, time of the container = Europe/Rome). CALENDARIO-OPERAZIONI.md.
-#   - The container runs as root (no USER in the Dockerfile of v0.10.0). It
+#   - The container runs as root (no USER in the Dockerfile of v0.10.0 and v0.11.0). It
 #     reads the 0400 files of ops in _secrets as root: no chown.
 #   - InfluxDB is a database: dvb-local must stop the container before the copy
 #     (label below, nodes/the-grid/backup/README.md).
@@ -31,7 +31,7 @@
 
 services:
   scrutiny:
-    image: ghcr.io/analogj/scrutiny:v0.10.0-omnibus@sha256:90062edac57a2bd891d641344184f5f730f19394b1124f6fc53904a3d8cb21c2
+    image: ghcr.io/analogj/scrutiny:v0.11.0-omnibus@sha256:076dcf959cc4565ad5d401d75132ea019a42a7e539ec95a6d6b68f88e7f82b5e
     container_name: scrutiny
     restart: unless-stopped
     cap_add:

@@ -14,11 +14,17 @@ type imageConfig struct {
 	Track string `json:"track"` // major (default), minor, any, rebuild
 	Notes string `json:"notes"` // release notes URL for the message
 	Skip  bool   `json:"skip"`
+	// NotifyRebuild: a rebuild of the pinned tag makes a message even in quiet mode. For an
+	// image whose maintainer rebuilds the tag for security (serfriz Caddy, on the 1st of a month).
+	NotifyRebuild bool `json:"notify_rebuild"`
 }
 
 type config struct {
-	Roots  []root                 `json:"roots"`
-	Images map[string]imageConfig `json:"images"` // key = short image name ("mariadb")
+	// NotifySafe: false (default) = no message for a safe update or a rebuild of the same
+	// tag. Only a new major, an error and "Rientrato" for a new major are sent.
+	NotifySafe bool                   `json:"notify_safe"`
+	Roots      []root                 `json:"roots"`
+	Images     map[string]imageConfig `json:"images"` // key = short image name ("mariadb")
 }
 
 func loadConfig(path string) (config, error) {
@@ -45,10 +51,11 @@ func loadConfig(path string) (config, error) {
 
 // target is one distinct image reference, with every place that uses it.
 type target struct {
-	Ref    imageRef
-	Places []string
-	Track  string
-	Notes  string
+	Ref           imageRef
+	Places        []string
+	Track         string
+	Notes         string
+	NotifyRebuild bool
 }
 
 // buildTargets groups the pins by exact reference and applies the config. The second
@@ -76,7 +83,7 @@ func buildTargets(pins []pin, cfg config) ([]target, []string) {
 			if !isVersion {
 				track = trackRebuild // a floating tag with a digest: only a rebuild can show
 			}
-			t = &target{Ref: p.Ref, Track: track, Notes: ic.Notes}
+			t = &target{Ref: p.Ref, Track: track, Notes: ic.Notes, NotifyRebuild: ic.NotifyRebuild}
 			byRef[key] = t
 			order = append(order, key)
 		}
@@ -109,22 +116,25 @@ func contains(list []string, s string) bool {
 
 // finding is the result for one target.
 type finding struct {
-	Key       string
-	Name      string
-	Places    string
-	Notes     string
-	Pin       string // the tag of the pin
-	Safe      string // newest version in the track, "" if none
-	Major     string // newest version with a higher first part, "" if none
-	NewDigest string // digest of the pinned tag in the registry, only if it differs from the pin
-	Err       string
+	Key          string
+	Name         string
+	Places       string
+	Notes        string
+	Pin          string // the tag of the pin
+	Safe         string // newest version in the track, "" if none
+	Major        string // newest version with a higher first part, "" if none
+	NewDigest    string // digest of the pinned tag in the registry, only if it differs from the pin
+	RebuildAlert bool   // the config asks for a message on a rebuild of this image, also in quiet mode
+	Security     string // release of the range with a security word in its notes, "v3.4.3 (RCE)"
+	NotesErr     string // the notes could not be read: logged only, never an Err (GitHub can fail)
+	Err          string
 }
 
 func (f finding) empty() bool {
 	return f.Safe == "" && f.Major == "" && f.NewDigest == "" && f.Err == ""
 }
 
-func evaluate(ctx context.Context, reg registry, t target) finding {
+func evaluate(ctx context.Context, reg registry, src releaseSource, t target) finding {
 	f := finding{
 		Key:    t.Ref.Name + ":" + t.Ref.Tag,
 		Name:   t.Ref.Name,
@@ -141,6 +151,13 @@ func evaluate(ctx context.Context, reg registry, t target) finding {
 		safe, major := pickCandidates(t.Track, pinVer, tags)
 		if safe != nil {
 			f.Safe = safe.String()
+			if src != nil && t.Notes != "" {
+				sec, err := scanSecurity(ctx, src, t.Notes, pinVer, *safe)
+				if err != nil {
+					f.NotesErr = err.Error()
+				}
+				f.Security = sec
+			}
 		}
 		if major != nil {
 			f.Major = major.String()
@@ -154,6 +171,7 @@ func evaluate(ctx context.Context, reg registry, t target) finding {
 		}
 		if d != t.Ref.Digest {
 			f.NewDigest = d
+			f.RebuildAlert = t.NotifyRebuild
 		}
 	}
 	return f
@@ -165,6 +183,8 @@ type record struct {
 	Safe      string `json:"safe,omitempty"`
 	Major     string `json:"major,omitempty"`
 	NewDigest string `json:"new_digest,omitempty"`
+	Security  string `json:"security,omitempty"`
+	Alert     bool   `json:"rebuild_alert,omitempty"`
 	Err       bool   `json:"error,omitempty"`
 }
 
@@ -173,7 +193,7 @@ type releaseState struct {
 }
 
 func recordOf(f finding) record {
-	return record{Safe: f.Safe, Major: f.Major, NewDigest: f.NewDigest, Err: f.Err != ""}
+	return record{Safe: f.Safe, Major: f.Major, NewDigest: f.NewDigest, Security: f.Security, Alert: f.RebuildAlert, Err: f.Err != ""}
 }
 
 func where(f finding) string {
@@ -188,17 +208,43 @@ type report struct {
 }
 
 // nextState compares this round with the saved one. It returns the new state and the
-// reports to send (empty = silence).
-func nextState(prev releaseState, findings []finding) (releaseState, []report) {
+// reports to send (empty = silence). With notifySafe=false the safe update and the rebuild
+// are cut from every finding before the comparison: they never make a message, and a
+// change of them never makes a message either. The journal still shows them.
+func nextState(prev releaseState, findings []finding, notifySafe bool) (releaseState, []report) {
 	next := releaseState{Images: map[string]record{}}
 	var lines []report
+
+	// quiet cuts what must not make a message. It is applied to the saved record too: an
+	// old state file from before this mode holds safe versions, and they must not count.
+	quiet := func(r record) record {
+		if !notifySafe {
+			if !r.Alert { // an image with notify_rebuild keeps its rebuild: it is news
+				r.NewDigest = ""
+			}
+			if r.Security == "" { // a security release keeps its safe version: it is news
+				r.Safe = ""
+			}
+		}
+		return r
+	}
 
 	sorted := append([]finding(nil), findings...)
 	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Key < sorted[j].Key })
 	for _, f := range sorted {
+		if !notifySafe {
+			if !f.RebuildAlert {
+				f.NewDigest = ""
+			}
+			if f.Security == "" {
+				f.Safe = ""
+			}
+		}
 		old, seen := prev.Images[f.Key]
+		old = quiet(old)
 		if f.empty() {
-			if seen {
+			// Without a saved major or error there is nothing to report as "back".
+			if seen && (notifySafe || old.Major != "" || old.Err || old.Security != "" || old.NewDigest != "") {
 				reason := "pin aggiornato"
 				if old.Err {
 					reason = "registro di nuovo raggiungibile"
@@ -223,6 +269,9 @@ func nextState(prev releaseState, findings []finding) (releaseState, []report) {
 	for key := range prev.Images {
 		if _, still := next.Images[key]; still {
 			continue
+		}
+		if quiet(prev.Images[key]) == (record{}) {
+			continue // the saved record was only a safe update or a rebuild: nothing to report
 		}
 		if !hasKey(sorted, key) {
 			gone = append(gone, key)
@@ -289,6 +338,9 @@ func imageBlock(f finding) string {
 	b.WriteString("📦 " + f.Name + " — " + f.Places)
 	if f.Safe != "" {
 		b.WriteString("\n   ⬆️ " + f.Pin + " → " + f.Safe)
+	}
+	if f.Security != "" {
+		b.WriteString("\n   🛡️ sicurezza: " + f.Security)
 	}
 	if f.NewDigest != "" {
 		b.WriteString("\n   🔁 " + f.Pin + " ricostruita (stesso tag, digest nuovo)")
@@ -370,7 +422,7 @@ func buildMessage(hostLabel string, reports []report) string {
 }
 
 // scanAndEvaluate is the read-only part of a round.
-func scanAndEvaluate(ctx context.Context, repo fs.FS, cfg config, reg registry, logf func(string, ...any)) ([]finding, error) {
+func scanAndEvaluate(ctx context.Context, repo fs.FS, cfg config, reg registry, src releaseSource, logf func(string, ...any)) ([]finding, error) {
 	pins, skips, err := scanPins(repo, cfg.Roots)
 	if err != nil {
 		return nil, err
@@ -385,16 +437,31 @@ func scanAndEvaluate(ctx context.Context, repo fs.FS, cfg config, reg registry, 
 	logf("images to check: %d", len(targets))
 	var findings []finding
 	for _, t := range targets {
-		f := evaluate(ctx, reg, t)
+		f := evaluate(ctx, reg, src, t)
+		if f.NotesErr != "" {
+			logf("warning: release notes of %s not read: %s", f.Key, f.NotesErr)
+		}
 		switch {
 		case f.Err != "":
 			logf("ERROR %s: %s", f.Key, f.Err)
 		case f.empty():
 			logf("ok %s", f.Key)
 		default:
-			logf("news %s: safe=%q major=%q rebuilt=%v", f.Key, f.Safe, f.Major, f.NewDigest != "")
+			logf("news %s: safe=%q major=%q rebuilt=%v security=%q", f.Key, f.Safe, f.Major, f.NewDigest != "", f.Security)
 		}
 		findings = append(findings, f)
 	}
 	return findings, nil
+}
+
+// sortedFindings returns a copy sorted by key, the order of every output.
+func sortedFindings(findings []finding) []finding {
+	out := append([]finding(nil), findings...)
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	return out
+}
+
+// sprintfLine formats one log line with a final newline.
+func sprintfLine(format string, args ...any) string {
+	return fmt.Sprintf(format, args...) + "\n"
 }

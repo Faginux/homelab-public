@@ -20,6 +20,7 @@ type checker struct {
 	repo      string
 	cfg       config
 	reg       registry
+	notes     releaseSource // GitHub releases for the security scan; nil = no scan
 	notify    notifier
 	statePath string
 	hostLabel string
@@ -34,11 +35,11 @@ func (c *checker) run(ctx context.Context) error {
 	}
 	logf := func(format string, args ...any) { fmt.Fprintf(c.log, format+"\n", args...) }
 
-	findings, err := scanAndEvaluate(ctx, os.DirFS(c.repo), c.cfg, c.reg, logf)
+	findings, err := scanAndEvaluate(ctx, os.DirFS(c.repo), c.cfg, c.reg, c.notes, logf)
 	if err != nil {
 		return err
 	}
-	next, reports := nextState(prev, findings)
+	next, reports := nextState(prev, findings, c.cfg.NotifySafe)
 
 	if len(reports) > 0 {
 		// Save the state only after a successful send. If Telegram fails, the next
@@ -95,10 +96,18 @@ func main() {
 	statePath := flag.String("state", defaultState, "state file (default: $STATE_DIRECTORY/state.json)")
 	hostLabel := flag.String("host-label", "the-grid", "host name in the message")
 	dryRun := flag.Bool("dry-run", os.Getenv("DRY_RUN") == "1", "print the message instead of sending it, and do not save the state (also DRY_RUN=1)")
+	jsonOut := flag.Bool("json", false, "print the findings as JSON on stdout and exit: no message, no state, no secret")
 	flag.Parse()
 
 	if *cfgPath == "" {
 		*cfgPath = filepath.Join(*repo, "tools", "release-check", "config.json")
+	}
+	if *jsonOut {
+		if err := jsonErr(*repo, *cfgPath); err != nil {
+			fmt.Fprintln(os.Stderr, "release-check:", err)
+			os.Exit(1)
+		}
+		return
 	}
 	if err := mainErr(*repo, *cfgPath, *secretsDir, *statePath, *hostLabel, *dryRun); err != nil {
 		fmt.Fprintln(os.Stderr, "release-check:", err)
@@ -133,6 +142,7 @@ func mainErr(repo, cfgPath, secretsDir, statePath, hostLabel string, dryRun bool
 		repo:      repo,
 		cfg:       cfg,
 		reg:       newHTTPRegistry(httpClient),
+		notes:     newHTTPReleases(httpClient),
 		notify:    notify,
 		statePath: statePath,
 		hostLabel: hostLabel,

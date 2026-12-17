@@ -1,4 +1,5 @@
 {
+  "notify_safe": false,
   "roots": [
     { "path": "nodes/the-grid", "host": "the-grid" },
     { "path": "stacks", "host": "V4" },
@@ -7,6 +8,7 @@
   "images": {
     "serfriz/caddy-cloudflare-ddns-crowdsec": {
       "track": "major",
+      "notify_rebuild": true,
       "notes": "https://github.com/caddyserver/caddy/releases"
     },
     "crowdsecurity/crowdsec": {

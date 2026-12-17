@@ -125,4 +125,5 @@ $RECYCLE.BIN/
 # ════════════════════════════════════════════════════════════
 tools/localllm/localllm
 tools/localllm/localllm.exe
+tools/release-check/release-check.exe
 tools/localllm/bin/

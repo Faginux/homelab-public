@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -267,11 +268,15 @@ func TestHTTPRegistryError(t *testing.T) {
 // ---- full rounds ----
 
 type env struct {
-	repo   string
-	state  string
-	reg    *fakeRegistry
-	notify *fakeNotifier
-	out    *bytes.Buffer
+	repo      string
+	state     string
+	reg       *fakeRegistry
+	notify    *fakeNotifier
+	out       *bytes.Buffer
+	rel       releaseSource // nil = no security scan
+	bwNotes   string        // notes URL of bitwarden/lite; empty = a non-GitHub URL
+	bwRebuild bool          // notify_rebuild for bitwarden/lite
+	quiet     bool          // true = notify_safe false: only a new major, an error and its Rientrato
 }
 
 const bitwardenPin = "ghcr.io/bitwarden/lite:2026.9.2@sha256:old"
@@ -316,13 +321,15 @@ func (e *env) run(t *testing.T, dryRun bool) error {
 	c := &checker{
 		repo: e.repo,
 		cfg: config{
-			Roots: []root{{"nodes/the-grid", "the-grid"}},
+			NotifySafe: !e.quiet,
+			Roots:      []root{{"nodes/the-grid", "the-grid"}},
 			Images: map[string]imageConfig{
-				"bitwarden/lite": {Track: trackAny, Notes: "https://example.test/bw"},
+				"bitwarden/lite": {Track: trackAny, Notes: notesOf(e.bwNotes), NotifyRebuild: e.bwRebuild},
 				"mariadb":        {Track: trackMinor},
 			},
 		},
 		reg:       e.reg,
+		notes:     e.rel,
 		notify:    e.notify,
 		statePath: e.state,
 		hostLabel: "the-grid",
@@ -560,5 +567,301 @@ func TestLoadConfigRejectsTypos(t *testing.T) {
 func TestRepoConfigIsValid(t *testing.T) {
 	if _, err := loadConfig("config.json"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestQuietModeSendsOnlyTheMajor(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.0")
+	e.reg.digests["bitwarden/lite:2026.9.2"] = "sha256:rebuilt"
+	e.reg.tags["library/mariadb"] = append(e.reg.tags["library/mariadb"], "11.4.2")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 {
+		t.Fatalf("sent %d messages, want 1", len(e.notify.sent))
+	}
+	msg := e.notify.sent[0]
+	if !strings.Contains(msg, "🆕 major 10.11.19 → 11.4.2") {
+		t.Errorf("message misses the major:\n%s", msg)
+	}
+	for _, bad := range []string{"⬆️ 2026", "🔁", "<pre>", "bitwarden/lite — "} {
+		if strings.Contains(msg, bad) {
+			t.Errorf("quiet message holds %q:\n%s", bad, msg)
+		}
+	}
+	// A newer safe version later is no news: the major is already reported.
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.1")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 {
+		t.Errorf("a safe update made a message in quiet mode: %v", e.notify.sent[1:])
+	}
+}
+
+func TestQuietModeSafeUpdateAndPinCatchUpAreSilent(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.0")
+	for i := 0; i < 2; i++ {
+		if err := e.run(t, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeCompose(t, e.repo, "ghcr.io/bitwarden/lite:2026.10.0@sha256:new")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 0 {
+		t.Errorf("sent %v, want silence", e.notify.sent)
+	}
+	if !strings.Contains(e.out.String(), "safe=\"2026.10.0\"") {
+		t.Errorf("the journal must still show the safe update:\n%s", e.out.String())
+	}
+}
+
+func TestQuietModeIgnoresOldStateWithSafeVersions(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.0")
+	e.reg.tags["library/mariadb"] = append(e.reg.tags["library/mariadb"], "10.11.20", "11.4.2")
+	if err := e.run(t, false); err != nil { // old mode: the state keeps the safe versions
+		t.Fatal(err)
+	}
+	sentBefore := len(e.notify.sent)
+	e.quiet = true
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != sentBefore {
+		t.Errorf("switch to quiet mode made a message: %v", e.notify.sent[sentBefore:])
+	}
+	// The pin of the safe-only image leaves the compose: no Rientrato in quiet mode.
+	if err := os.Remove(filepath.Join(e.repo, "nodes", "the-grid", "bitwarden", "docker-compose.yml")); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != sentBefore+1 {
+		t.Fatalf("sent %d, want only the Rientrato of the major image", len(e.notify.sent)-sentBefore)
+	}
+	if strings.Contains(e.notify.sent[sentBefore], "bitwarden/lite") {
+		t.Errorf("Rientrato for a safe-only image:\n%s", e.notify.sent[sentBefore])
+	}
+}
+
+func notesOf(u string) string {
+	if u == "" {
+		return "https://example.test/bw"
+	}
+	return u
+}
+
+type fakeReleases struct {
+	list  map[string][]ghRelease // "owner/repo" -> releases
+	err   error
+	calls int
+}
+
+func (f *fakeReleases) Releases(_ context.Context, owner, repo string) ([]ghRelease, error) {
+	f.calls++
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.list[owner+"/"+repo], nil
+}
+
+// The real body of immich v3.4.3 (2026-12-16).
+const immich343Body = "A critical CVE that allows RCE through exiftool when uploading files has been fixed. We urge people to update quickly.\n\n## What's Changed\n### 🐛 Bug fixes\n* fix: prometheus exporter listening by @danieldietzler\n* fix(server): ignore exiftool json tags by @jrasm91\n"
+
+func TestScanSecurityReadsEveryReleaseInTheRange(t *testing.T) {
+	src := &fakeReleases{list: map[string][]ghRelease{"immich-app/immich": {
+		{Tag: "v3.4.6", Body: "security: something later"},
+		{Tag: "v3.4.5", Body: "bug fixes"},
+		{Tag: "v3.4.4", Body: "bug fixes"},
+		{Tag: "v3.4.3", Body: immich343Body},
+		{Tag: "v3.4.2", Body: "security fix that the pin already has"},
+		{Tag: "v3.4.4-rc1", Body: "CVE-2026-0001", Prerelease: true},
+	}}}
+	pin, _ := parseVersion("v3.4.2-cuda")
+	safe, _ := parseVersion("v3.4.5-cuda")
+	got, err := scanSecurity(context.Background(), src, "https://github.com/immich-app/immich/releases", pin, safe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "v3.4.3 (RCE)" {
+		t.Errorf("got %q, want only the release v3.4.3 of the range", got)
+	}
+	if strings.Contains(got, "v3.4.6") || strings.Contains(got, "v3.4.2") || strings.Contains(got, "rc1") {
+		t.Errorf("release outside the range counted: %q", got)
+	}
+}
+
+func TestScanSecuritySkipsNonGitHubNotes(t *testing.T) {
+	src := &fakeReleases{}
+	pin, _ := parseVersion("10.11.19")
+	safe, _ := parseVersion("10.11.20")
+	got, err := scanSecurity(context.Background(), src, "https://mariadb.com/kb/en/release-notes/", pin, safe)
+	if err != nil || got != "" || src.calls != 0 {
+		t.Errorf("got %q, %v, %d calls: want no call and no result", got, err, src.calls)
+	}
+}
+
+func TestQuietModeSecurityReleaseSendsVersionAndCommand(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.bwNotes = "https://github.com/bitwarden/server/releases"
+	e.rel = &fakeReleases{list: map[string][]ghRelease{"bitwarden/server": {
+		{Tag: "v2026.10.0", Body: "Fixes a critical vulnerability (CVE-2026-1234)."},
+	}}}
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.0")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 {
+		t.Fatalf("sent %d messages, want 1", len(e.notify.sent))
+	}
+	msg := e.notify.sent[0]
+	for _, want := range []string{"🛡️ sicurezza: v2026.10.0 (", "⬆️ 2026.9.2 → 2026.10.0", "<pre>", "il deploy lo faccio io"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message misses %q:\n%s", want, msg)
+		}
+	}
+	if err := e.run(t, false); err != nil { // same result: silence
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 {
+		t.Errorf("second round sent again")
+	}
+	// Faginux bumps the pin: Rientrato.
+	writeCompose(t, e.repo, "ghcr.io/bitwarden/lite:2026.10.0@sha256:new")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 2 || !strings.Contains(e.notify.sent[1], "Rientrato: bitwarden/lite:2026.9.2") {
+		t.Errorf("sent = %v, want a Rientrato for the security pin", e.notify.sent)
+	}
+}
+
+func TestQuietModeNotesFailureIsNotAnError(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.bwNotes = "https://github.com/bitwarden/server/releases"
+	e.rel = &fakeReleases{err: errors.New("github releases bitwarden/server: HTTP 403")}
+	e.reg.tags["bitwarden/lite"] = append(e.reg.tags["bitwarden/lite"], "2026.10.0")
+	if err := e.run(t, false); err != nil {
+		t.Fatalf("a notes failure must not fail the round: %v", err)
+	}
+	if len(e.notify.sent) != 0 {
+		t.Errorf("sent %v, want silence", e.notify.sent)
+	}
+	if !strings.Contains(e.out.String(), "warning: release notes") {
+		t.Errorf("the journal must show the notes failure:\n%s", e.out.String())
+	}
+}
+
+func TestHTTPReleasesCachesAndReportsStatus(t *testing.T) {
+	var hits int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if strings.Contains(r.URL.Path, "/limited/") {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		w.Write([]byte(`[{"tag_name":"v1.0.1","body":"CVE-2026-1","prerelease":false}]`))
+	}))
+	defer srv.Close()
+	h := newHTTPReleases(srv.Client())
+	h.baseURL = srv.URL
+	for i := 0; i < 3; i++ {
+		got, err := h.Releases(context.Background(), "o", "r")
+		if err != nil || len(got) != 1 || got[0].Tag != "v1.0.1" {
+			t.Fatalf("got %v, %v", got, err)
+		}
+	}
+	if hits != 1 {
+		t.Errorf("%d requests for one repository, want 1", hits)
+	}
+	for i := 0; i < 2; i++ {
+		if _, err := h.Releases(context.Background(), "limited", "r"); err == nil || !strings.Contains(err.Error(), "403") {
+			t.Errorf("err = %v, want HTTP 403", err)
+		}
+	}
+	if hits != 2 {
+		t.Errorf("a failed repository was asked again: %d requests", hits)
+	}
+}
+
+func TestWriteJSONHoldsOnlyImagesWithNews(t *testing.T) {
+	var buf bytes.Buffer
+	err := writeJSON(&buf, []finding{
+		{Key: "b:1", Name: "b", Places: "the-grid b", Pin: "1.0.0"},
+		{Key: "a:1", Name: "a", Places: "the-grid a", Pin: "1.0.0", Safe: "1.0.1", Security: "v1.0.1 (RCE)"},
+		{Key: "c:1", Name: "c", Places: "V4 c", Pin: "2.0.0", Err: "tags: HTTP 500"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []jsonFinding
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, buf.String())
+	}
+	if len(got) != 2 || got[0].Name != "a" || got[0].Security != "v1.0.1 (RCE)" || got[1].Error == "" {
+		t.Errorf("got %+v", got)
+	}
+	var empty bytes.Buffer
+	if err := writeJSON(&empty, nil); err != nil || strings.TrimSpace(empty.String()) != "[]" {
+		t.Errorf("empty output = %q, %v; want []", empty.String(), err)
+	}
+}
+
+func TestQuietModeNotifyRebuildKeepsTheRebuild(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.bwRebuild = true
+	e.reg.digests["bitwarden/lite:2026.9.2"] = "sha256:rebuilt"
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 || !strings.Contains(e.notify.sent[0], "🔁 2026.9.2 ricostruita") {
+		t.Fatalf("sent = %v, want one message about the rebuild", e.notify.sent)
+	}
+	if err := e.run(t, false); err != nil { // same digest: silence
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 1 {
+		t.Errorf("second round sent again")
+	}
+	// Faginux re-pins the new digest: Rientrato.
+	writeCompose(t, e.repo, "ghcr.io/bitwarden/lite:2026.9.2@sha256:rebuilt")
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 2 || !strings.Contains(e.notify.sent[1], "Rientrato: bitwarden/lite (pin aggiornato)") {
+		t.Errorf("sent = %v, want a Rientrato after the re-pin", e.notify.sent)
+	}
+}
+
+func TestQuietModeWithoutNotifyRebuildStaysSilent(t *testing.T) {
+	e := newEnv(t, bitwardenPin)
+	e.quiet = true
+	e.reg.digests["bitwarden/lite:2026.9.2"] = "sha256:rebuilt"
+	if err := e.run(t, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.notify.sent) != 0 {
+		t.Errorf("sent %v, want silence", e.notify.sent)
+	}
+}
+
+func TestRepoConfigAsksRebuildNoticeForCaddy(t *testing.T) {
+	cfg, err := loadConfig("config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Images["serfriz/caddy-cloudflare-ddns-crowdsec"].NotifyRebuild {
+		t.Error("the serfriz Caddy image must have notify_rebuild")
 	}
 }
