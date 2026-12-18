@@ -1,7 +1,7 @@
 <#
   New-RecyclarrConfig.ps1  -  v1.1  (2026-11-21).
   Writes configs/radarr.yml and configs/sonarr.yml for Recyclarr from the CF
-  mapping (PLAN-RECYCLARR.md, step R4) and the score matrix of the baseline
+  mapping (PLANS/PLAN-RECYCLARR.md, step R4) and the score matrix of the baseline
   (step R2). Step R5 of the plan.
   v1.1: no assign_scores_to by default (O16 option b, decision of Faginux on
   2026-11-21). -WithScores writes the items of v1.0 (O16 option a).
@@ -113,7 +113,7 @@ foreach ($appName in $App) {
     # 3. Make the lines.
     $lines = New-Object System.Collections.Generic.List[string]
     $lines.Add($SchemaLine)
-    $lines.Add("# Recyclarr instance file for $title (PLAN-RECYCLARR.md, D7).")
+    $lines.Add("# Recyclarr instance file for $title (PLANS/PLAN-RECYCLARR.md, D7).")
     $lines.Add('# New-RecyclarrConfig.ps1 v1.1 wrote the custom_formats block from these sources:')
     $lines.Add("#   mapping  cf-mapping.csv, SHA-256 $($mappingHash.Substring(0, 16))")
     $lines.Add("#   scores   the score matrix of the baseline $baselineName")

@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     The task runs as Faginux with limited rights. At 07:30 it pauses the ML queues of
-    Immich, at 22:30 it resumes them (PLAN-LOCAL-LLM.md, M1b-B). The script uses
+    Immich, at 22:30 it resumes them (PLANS/PLAN-LOCAL-LLM.md, M1b-B). The script uses
     -State Auto, so a late run (StartWhenAvailable, after a boot) also gives the
     correct state. No other task of ARCADE starts near these times (inventory of
     the three hosts on 2026-11-07, CALENDARIO-OPERAZIONI.md).
@@ -30,7 +30,7 @@ param(
     [ValidatePattern('^\d{2}:\d{2}$')]
     [string[]]$RunAt = @('07:30', '22:30'),
 
-    # Register the task turned off (restore of a new system, PLAN-PRE-REINSTALL-EXPORT.md).
+    # Register the task turned off (restore of a new system, PLANS/PLAN-PRE-REINSTALL-EXPORT.md).
     [switch]$Disabled
 )
 

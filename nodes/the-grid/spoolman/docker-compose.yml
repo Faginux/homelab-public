@@ -1,7 +1,7 @@
 # =============================================================================
 #  Stack: SPOOLMAN  --  the-grid (GMKtec NucBox G11)
 #  Phase 4, service 2/5. Real state: SQLite + backup + cache + log, ~3.5 MB,
-#  bind mount (not a named volume) -- see PIANO-MIGRAZIONE-STACK-the-grid.md §2.1.
+#  bind mount (not a named volume) -- see PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md §2.1.
 #  Source stopped on ARCADE on 2026-08-27 before the copy. A SQLite file
 #  copied hot opens all the same and fails later.
 #
@@ -21,7 +21,7 @@ services:
       # Without this, dvb-local copies the SQLite file hot during the backup.
       # See nodes/the-grid/backup/README.md "When a new stack arrives".
       - "docker-volume-backup.stop-during-backup=true"
-      # Managed by Komodo since 2026-09-24 (PIANO-KOMODO-SECRETS-GATE.md Phase 2):
+      # Managed by Komodo since 2026-09-24 (PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 2):
       # updates go through the gate + manual Deploy, not through Watchtower.
       - "com.centurylinklabs.watchtower.enable=false"
     volumes:

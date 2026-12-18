@@ -2,7 +2,7 @@
 <#
   Set-ImmichMlQueue.ps1  -  v1.0  (2026-11-07)
   Pauses or resumes the machine learning queues of Immich, so that the ML jobs
-  run at night only. Step M1b-B of PLAN-LOCAL-LLM.md: in the day, the local LLM
+  run at night only. Step M1b-B of PLANS/PLAN-LOCAL-LLM.md: in the day, the local LLM
   gets the VRAM of the GPU.
 
   Queues: smartSearch, faceDetection, facialRecognition and videoConversion.

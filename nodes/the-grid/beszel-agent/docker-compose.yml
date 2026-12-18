@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
     network_mode: host
     labels:
-      # Managed by Komodo since 2026-09-24 (PIANO-KOMODO-SECRETS-GATE.md Phase 2):
+      # Managed by Komodo since 2026-09-24 (PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 2):
       # updates go through the gate + manual Deploy, not through Watchtower.
       - "com.centurylinklabs.watchtower.enable=false"
     volumes:
@@ -45,7 +45,7 @@ services:
       # KEY is the PUBLIC key of the hub: it is not a secret, it stays interpolated.
       - KEY=${BESZEL_KEY}
       - HUB_URL=${BESZEL_HUB_URL}
-      # TOKEN from a file (since 2026-09-23, PIANO-KOMODO-SECRETS-GATE.md Phase 1).
+      # TOKEN from a file (since 2026-09-23, PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 1).
       # `docker compose config` shows only the path, never the value. The agent
       # supports TOKEN_FILE natively (checked on 0.18.8). If the
       # token does not work, the agent can fall back to SSH mode with KEY

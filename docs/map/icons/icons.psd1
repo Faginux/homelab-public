@@ -68,12 +68,12 @@
         # Added on 2026-10-26 for the poster: the services with no icon before.
         @{ Name = 'docker-volume-backup'; Source = 'dashboard-icons'; File = 'docker-volume-backup'; Format = 'svg' }
         @{ Name = 'kometa';       Source = 'dashboard-icons';    File = 'kometa';       Format = 'png' }
-        # Added on 2026-12-06 for Sauron (PLAN-SAURON.md).
+        # Added on 2026-12-06 for Sauron (PLANS/PLAN-SAURON.md).
         @{ Name = 'uptime-kuma';  Source = 'dashboard-icons';    File = 'uptime-kuma';  Format = 'svg' }
         @{ Name = 'scrutiny';     Source = 'dashboard-icons';    File = 'scrutiny';     Format = 'svg' }
-        # Added on 2026-12-11 for Pocket ID (PLAN-POCKET-ID.md). Dark shape: light tile.
+        # Added on 2026-12-11 for Pocket ID (PLANS/PLAN-POCKET-ID.md). Dark shape: light tile.
         @{ Name = 'pocket-id';    Source = 'dashboard-icons';    File = 'pocket-id';    Format = 'svg'; Tile = 'light' }
-        # Added on 2026-12-17 for Forgejo (PLAN-FORGEJO.md) and Hermes Desktop (PLAN-HERMES.md).
+        # Added on 2026-12-17 for Forgejo (PLANS/PLAN-FORGEJO.md) and Hermes Desktop (PLANS/PLAN-HERMES.md).
         @{ Name = 'forgejo';      Source = 'dashboard-icons';    File = 'forgejo';      Format = 'svg' }
         @{ Name = 'hermes';       Source = 'dashboard-icons';    File = 'hermes';       Format = 'svg'; Tile = 'light' }
     )

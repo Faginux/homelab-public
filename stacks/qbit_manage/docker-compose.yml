@@ -61,7 +61,7 @@
 #
 #  Secrets: host/user/pass ONLY in config.yml in QBIT_CONFIG. This file is outside
 #  the repo, in the encrypted backup of S:/docker-appdata. Path A of Phase 1
-#  (2026-10-14, PIANO-KOMODO-SECRETS-GATE.md §2b.3 B). The image reads no files and
+#  (2026-10-14, PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3 B). The image reads no files and
 #  !ENV only does os.getenv. So no env_file and no QBIT_USER/QBIT_PASS in the .env.
 # =============================================================================
 

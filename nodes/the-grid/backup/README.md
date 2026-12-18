@@ -14,7 +14,7 @@ For this reason, `/srv/backup/docker-volumes` also contains `<archivio>.sha256` 
 Until 2026-10-02, there was a second service, `dvb-remote-scope`. It ran on Saturday at 05:00, used
 SSH to `scope:~/backups/the-grid`, and had a retention of 36 days. The service was removed. The
 reason: the scope corrupted writes due to undervoltage (`PROBLEMI-E-SOLUZIONI.md` §11.5,
-`PIANO-DECLASSAMENTO-scope.md` A.6). The sections below that mention it are history.
+`PLANS/PIANO-DECLASSAMENTO-scope.md` A.6). The sections below that mention it are history.
 
 ## Prerequisites already done (2026-08-26)
 
@@ -68,7 +68,7 @@ Put the `.env` of the next stacks in the same directory.
 
 ## age encryption — since 2026-09-23
 
-The archives contain secrets: `_secrets/`, and since Phase 1 of `PIANO-KOMODO-SECRETS-GATE.md` also
+The archives contain secrets: `_secrets/`, and since Phase 1 of `PLANS/PIANO-KOMODO-SECRETS-GATE.md` also
 the secret files. Until 2026-09-22, the archives were unencrypted `tar.gz` files, on an scope that is
 also the Bitwarden node. A person who compromised the scope got all the credentials of the fleet. Now:
 

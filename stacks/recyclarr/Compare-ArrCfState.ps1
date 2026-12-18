@@ -2,7 +2,7 @@
   Compare-ArrCfState.ps1  -  v1.1  (2026-11-21).
   v1.1: mode Config expects no assign_scores_to by default (O16 option b).
   -WithScores checks the score items of option a, as v1.0.
-  Two compares for PLAN-RECYCLARR.md:
+  Two compares for PLANS/PLAN-RECYCLARR.md:
 
   -Mode Config (step R5): compares configs/<app>.yml with the CF mapping and the
     score matrix of the baseline. Expect 0 differences. It finds:

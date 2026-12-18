@@ -73,7 +73,7 @@
 #  AGE_PUBLIC_KEYS excludes GPG_*/AGE_PASSPHRASE. Restore: README.
 #
 #  REMOVED (2026-10-11): dvb-remote-scope (decision D7 of the scope downgrade,
-#  PIANO-DECLASSAMENTO-scope.md). The Pi has an SSD behind a USB bridge that
+#  PLANS/PIANO-DECLASSAMENTO-scope.md). The Pi has an SSD behind a USB bridge that
 #  already corrupted archives. A write of 2.5 GB to it each Sunday at 05:00 was
 #  no longer useful. V4 keeps two copies: dvb-local and dvb-remote-the-grid.
 #  The references to dvb-remote-scope in the notes above are history, not code.
@@ -112,7 +112,7 @@ services:
   dvb-local:
     # Pinned on 2026-10-14 (before :v2, updated by the Watchtower of V4,
     # now removed). The same rule as dvb-local on the-grid: for a backup, "checked"
-    # is more important than "updated". New versions: PIANO-RELEASE-CHECK.md, manual update.
+    # is more important than "updated". New versions: PLANS/PIANO-RELEASE-CHECK.md, manual update.
     # 2026-10-29: v2.49.1 -> v2.50.0 (notes read: only the GPG output format changed, we use age).
     # 2026-11-08: v2.50.0 -> v2.50.1 (notes read: only an SSH host key algorithm fix).
     # The notes did not tell about the new SSH host key check (dvb-remote-the-grid only, 2026-11-03).

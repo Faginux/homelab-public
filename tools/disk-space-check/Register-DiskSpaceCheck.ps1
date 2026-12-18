@@ -30,7 +30,7 @@ param(
 
     [int]$EveryMinutes = 30,
 
-    # Register the task turned off (restore of a new system, PLAN-PRE-REINSTALL-EXPORT.md).
+    # Register the task turned off (restore of a new system, PLANS/PLAN-PRE-REINSTALL-EXPORT.md).
     [switch]$Disabled
 )
 

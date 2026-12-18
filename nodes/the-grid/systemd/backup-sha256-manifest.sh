@@ -1,6 +1,6 @@
 #!/bin/bash
 # Writes <archive>.sha256 next to each complete backup archive that has none.
-# The pull from ARCADE needs it (PIANO-DECLASSAMENTO-scope.md, A.2). The user
+# The pull from ARCADE needs it (PLANS/PIANO-DECLASSAMENTO-scope.md, A.2). The user
 # v4pull has only read-only SFTP (internal-sftp -R) and cannot run sha256sum here, so
 # the-grid prepares the hash for it. Standard Linux format "<hash>  <name>" (two spaces,
 # no binary marker). It can also be checked with `sha256sum -c` from the folder.

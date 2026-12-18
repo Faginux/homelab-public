@@ -14,7 +14,7 @@
 #  reachable as it is. config.ini also contains `pms_token` in plain
 #  text. Never read it. Copy the file only with scp.
 #
-#  Managed by Komodo since 2026-09-24 (PIANO-KOMODO-SECRETS-GATE.md Phase 2):
+#  Managed by Komodo since 2026-09-24 (PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 2):
 #  excluded from Watchtower, updates go through the gate + manual Deploy.
 # =============================================================================
 

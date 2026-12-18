@@ -2,7 +2,7 @@
 # TDARR - Transcode/health check of the Movies (Radarr) + TV (Sonarr) libraries
 # Hardware acceleration: NVENC on the RTX 3080Ti, in the Node container.
 #
-# Decisions and closed risks in PIANO-TDARR.md (2026-08-29 + update of
+# Decisions and closed risks in PLANS/PIANO-TDARR.md (2026-08-29 + update of
 # 2026-09-03). Summary of what is already checked, for a reader who does
 # not have the plan:
 #   - GPU passthrough: checked with `docker run --gpus=all
@@ -34,8 +34,8 @@ services:
       - webUIPort=8265
       - internalNode=false
       - inContainer=true
-      - auth=true                        # mandatory, refer to PIANO-TDARR.md §4.3
-      # seededApiKey removed on 2026-10-14 (Phase 1, PIANO-KOMODO-SECRETS-GATE.md
+      - auth=true                        # mandatory, refer to PLANS/PIANO-TDARR.md §4.3
+      # seededApiKey removed on 2026-10-14 (Phase 1, PLANS/PIANO-KOMODO-SECRETS-GATE.md
       # §2b.3 B): the key is already in configs/Tdarr_Server_Config.json, with the
       # same value (checked on 2026-10-13). Rollback: put the line back.
     ports:
@@ -92,7 +92,7 @@ services:
   # TDARR NODE - FFmpeg/HandBrake worker. The NVENC GPU work goes through here.
   # network_mode: service:tdarr -> the same network namespace as the server,
   # they talk on localhost. This works ONLY because they run on the same host
-  # (refer to PIANO-TDARR.md §3). A future external Node on the-grid must
+  # (refer to PLANS/PIANO-TDARR.md §3). A future external Node on the-grid must
   # connect with serverURL + apiKey on a normal network.
   # ============================================================
   tdarr-node:

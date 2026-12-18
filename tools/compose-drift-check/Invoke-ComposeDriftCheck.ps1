@@ -9,7 +9,7 @@
   Why: a commit that changes image, labels, environment, ports or volumes does
   not apply until the container is recreated (PROBLEMI-E-SOLUZIONI.md §2.12).
   Komodo deploys the stacks of V4 from the repo, so the repo and the containers
-  must agree (PIANO-KOMODO-SECRETS-GATE.md, 2b.3 D).
+  must agree (PLANS/PIANO-KOMODO-SECRETS-GATE.md, 2b.3 D).
 
   For each stack in stacks/ (except the jobs in $SkipStacks):
     ERRORE                 compose config or the dry-run fails

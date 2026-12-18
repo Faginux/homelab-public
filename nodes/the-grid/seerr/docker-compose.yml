@@ -4,7 +4,7 @@
 #  "overseerr" (S:\Bakcup_Servarr+\Docker yml\overseerr\), but the container and
 #  the image are "seerr" (ghcr.io/seerr-team/seerr). The name of the folder does
 #  not show it. Only `docker compose ls` + `docker inspect` show it (see also
-#  CLAUDE.md and PIANO-MIGRAZIONE-STACK-the-grid.md §2.1).
+#  CLAUDE.md and PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md §2.1).
 #
 #  State: bind mount ~6.3 MB (db + settings.json). The latter contains the
 #  API keys of Plex/Radarr/Sonarr in plain text. Never read by Claude, copied

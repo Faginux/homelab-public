@@ -7,7 +7,7 @@ the map cannot become old without a warning.
 Status on 2026-10-26: the **poster** gives all the homelab on one page. The pages **Edge**,
 **Hosts** and **Media** of the drawing give the details: the routes, the network tree and the media
 flow. Faginux arranged the page Edge by hand (M4). All use the synthwave theme (read *Theme*). Read
-`PIANO-MAPPA-HOMELAB.md`.
+`PLANS/PIANO-MAPPA-HOMELAB.md`.
 
 ![Homelab poster](homelab-poster.svg)
 
@@ -102,7 +102,7 @@ The poster is one page, from the top:
 | Media pipeline | The steps from a request to the film in Plex (`Layout.Poster.Pipeline` in the inventory). The page Media gives each link. |
 
 The poster in the repo is **public** (2026-10-26): it shows no IP address and no path. Read
-`PIANO-REPO-PUBBLICO.md`. For a private copy with the LAN and tailnet addresses, run
+`PLANS/PIANO-REPO-PUBBLICO.md`. For a private copy with the LAN and tailnet addresses, run
 `./tools/homelab-map/Export-HomelabPoster.ps1 -ShowAddress -OutputPath <file outside the repo>`.
 Do not commit that copy.
 
@@ -206,7 +206,7 @@ Change of 2026-10-27: Faginux opened `immich` (DNS only, public IP, no `remote_i
 (Cloudflare proxy, CrowdSec) to the Internet. `spoolman` got `basic_auth`. Seven routes stay
 `tailnet-enforced`. The test still gives 0 warnings.
 
-The details are in `PIANO-MAPPA-HOMELAB.md`, section *Findings*.
+The details are in `PLANS/PIANO-MAPPA-HOMELAB.md`, section *Findings*.
 
 ## Icons
 

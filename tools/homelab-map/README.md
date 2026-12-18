@@ -1,7 +1,7 @@
 # homelab-map: scripts of the homelab map
 
 These scripts make and check the homelab map in `docs/map`. The procedure to change the map is in
-`docs/map/README.md`. The plan is `PIANO-MAPPA-HOMELAB.md`.
+`docs/map/README.md`. The plan is `PLANS/PIANO-MAPPA-HOMELAB.md`.
 
 **All the scripts read only, except for the files of `docs/map`.** No script changes a host or a
 container. Run them on ARCADE: the test needs the LAN, the tailnet and the SSH aliases `the-grid`

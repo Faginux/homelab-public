@@ -10,7 +10,7 @@
     "Docker e Container Update (V4)" can call only this script, never
     Invoke-KomodoApi.ps1 directly (that script can send DestroyStack).
 
-    Rules that the script enforces (PLAN-CLAUDE-OPS.md, approved by Faginux on 2026-12-02):
+    Rules that the script enforces (PLANS/PLAN-CLAUDE-OPS.md, approved by Faginux on 2026-12-02):
     - Only the stacks and services in $AllowedServices. Never bitwarden or caveau.
     - Never an image of a database or a cache (postgres, mariadb, mysql, redis, mongo, valkey).
     - Only images with the floating tag "latest". A pinned version or digest needs a
@@ -23,7 +23,7 @@
     - Restart: only a service that this script updated or rolled back in the last 24 h,
       and only one time.
 
-    Pin bump (BumpPin, PLAN-RELEASE-AUTOUPDATE.md, approved by Faginux on 2026-12-17):
+    Pin bump (BumpPin, PLANS/PLAN-RELEASE-AUTOUPDATE.md, approved by Faginux on 2026-12-17):
     - Only the stacks in $PinBumpAllowed, only a patch bump (same prefix, major, minor and
       suffix, higher patch), only a tag that the registry has, with the digest of its index.
     - It needs a clean clone on main, in sync with origin, on ARCADE and on the-grid, and a
@@ -310,7 +310,7 @@ function Get-RepositoryName {
     $ImageRef -replace ':[^:/]+$', ''
 }
 
-# ---------------------------------------------------------------- pin bump (PLAN-RELEASE-AUTOUPDATE.md)
+# ---------------------------------------------------------------- pin bump (PLANS/PLAN-RELEASE-AUTOUPDATE.md)
 
 function Invoke-LocalGit {
     # Runs git in the clone of this repository on ARCADE. The arguments are fixed by this script.

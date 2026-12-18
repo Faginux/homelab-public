@@ -13,7 +13,7 @@ with `--hash`, which prints "service hash" and no value.
 A commit that changes image, labels, environment, ports or volumes does not apply until
 someone recreates the container (`PROBLEMI-E-SOLUZIONI.md` §2.12). Since 2026-10-14, Komodo deploys all
 the stacks of V4 that are in scope from the repo. Thus the repo and the containers must agree.
-This closes item 2b.3 D of `PIANO-KOMODO-SECRETS-GATE.md`.
+This closes item 2b.3 D of `PLANS/PIANO-KOMODO-SECRETS-GATE.md`.
 
 ## What it reports
 

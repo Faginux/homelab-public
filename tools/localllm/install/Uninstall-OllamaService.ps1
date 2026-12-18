@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Remove the Ollama service of Install-OllamaService.ps1. This is the rollback of step M2 of
-    PLAN-LOCAL-LLM.md.
+    PLANS/PLAN-LOCAL-LLM.md.
 
 .DESCRIPTION
     Dry run by default: the script shows what it finds and what it removes. With -Apply

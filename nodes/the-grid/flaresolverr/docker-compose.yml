@@ -3,7 +3,7 @@
 #  Phase 4, first migrated service: a test bench for the mechanics (network, log
 #  rotation, restart policy, DNS). No state of value -- /config is an
 #  anonymous volume declared by the image, not a bind mount. If Docker creates it
-#  again empty, this is fine (see PIANO-MIGRAZIONE-STACK-the-grid.md §2).
+#  again empty, this is fine (see PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md §2).
 #
 #  Source of truth for this file: NOT the copy in stacks/media/
 #  flaresolverr/ of the repo. That copy is out of sync and older than the fix of 2026-07-29.
@@ -21,7 +21,7 @@ services:
     cpus: 1.5
     restart: unless-stopped
     labels:
-      # Managed by Komodo since 2026-09-23 (PIANO-KOMODO-SECRETS-GATE.md Phase 2):
+      # Managed by Komodo since 2026-09-23 (PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 2):
       # updates go through the gate + manual Deploy, not through Watchtower.
       - "com.centurylinklabs.watchtower.enable=false"
     # Chromium creates a throwaway user-data-dir in /tmp for each session and never

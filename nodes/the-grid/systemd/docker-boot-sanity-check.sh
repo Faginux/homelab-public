@@ -5,7 +5,7 @@ set -euo pipefail
 # /srv/docker/_secrets/telegram (0400 ops, inside the encrypted backup), the
 # same as for komodo-gate. Since 2026-10-13 the script does not read watchtower/.env
 # any more, because it goes away with the removal of Watchtower
-# (PIANO-KOMODO-SECRETS-GATE.md, Phase 4). Before, this script ran `source` on it,
+# (PLANS/PIANO-KOMODO-SECRETS-GATE.md, Phase 4). Before, this script ran `source` on it,
 # which means that it ran a .env file as root code.
 TELEGRAM_DIR="/srv/docker/_secrets/telegram"
 HOST_LABEL="the-grid"

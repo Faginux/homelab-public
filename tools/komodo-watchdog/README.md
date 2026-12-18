@@ -5,7 +5,7 @@ Desktop on ARCADE was off for 17 hours, and nothing sent a warning.
 
 Beszel does not notice this. On ARCADE, Beszel is a Windows service and it keeps running.
 Periphery notices. It is a container, and when Docker Desktop stops, the Server `arcade`
-becomes `NotOk` in Komodo. For the plan, read `PIANO-KOMODO-SECRETS-GATE.md`, Phase 2b.
+becomes `NotOk` in Komodo. For the plan, read `PLANS/PIANO-KOMODO-SECRETS-GATE.md`, Phase 2b.
 
 The tool runs on the **scope** to watch the-grid and ARCADE from outside. A tool on the-grid stops
 together with Komodo.

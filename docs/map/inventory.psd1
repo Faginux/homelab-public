@@ -220,7 +220,7 @@
         @{ Id = 'backup-the-grid'; Name = 'Volume backup (the-grid)'; Host = 'the-grid'; Kind = 'container'; Icon = 'docker-volume-backup'
            Stack = 'nodes/the-grid/backup'
            Containers = @(@{ Name = 'dvb-local'; State = 'running' }) }
-        # Sauron (PLAN-SAURON.md, 2026-12-06): Kuma owns the alerts of the services, Scrutiny
+        # Sauron (PLANS/PLAN-SAURON.md, 2026-12-06): Kuma owns the alerts of the services, Scrutiny
         # the alerts of the disks, Beszel the alerts of the hosts.
         @{ Id = 'uptime-kuma'; Name = 'Uptime Kuma'; Host = 'the-grid'; Kind = 'container'; Icon = 'uptime-kuma'
            Stack = 'nodes/the-grid/uptime-kuma'; Homepage = 'Uptime Kuma'
@@ -230,12 +230,12 @@
            Stack = 'nodes/the-grid/scrutiny'; Homepage = 'Scrutiny'
            Role = 'Disk health (S.M.A.R.T.) of the 3 hosts. Hub, and the collector of the NVMe of the-grid.'
            Containers = @(@{ Name = 'scrutiny'; State = 'running' }) }
-        # Pocket ID (PLAN-POCKET-ID.md), since 2026-12-11: sign-in with passkeys for the apps (OIDC).
+        # Pocket ID (PLANS/PLAN-POCKET-ID.md), since 2026-12-11: sign-in with passkeys for the apps (OIDC).
         @{ Id = 'pocket-id'; Name = 'Pocket ID'; Host = 'the-grid'; Kind = 'container'; Icon = 'pocket-id'
            Stack = 'nodes/the-grid/pocket-id'
            Role = 'OIDC provider, passkeys only.'
            Containers = @(@{ Name = 'pocket-id'; State = 'running' }) }
-        # Forgejo (PLAN-FORGEJO.md), since 2026-12-11: private Git server with push mirrors to GitHub.
+        # Forgejo (PLANS/PLAN-FORGEJO.md), since 2026-12-11: private Git server with push mirrors to GitHub.
         @{ Id = 'forgejo'; Name = 'Forgejo'; Host = 'the-grid'; Kind = 'container'; Icon = 'forgejo'
            Stack = 'nodes/the-grid/forgejo'
            Role = 'Self-hosted Git server (origin for homelab and project-tracker, push mirrors to GitHub).'
@@ -311,7 +311,7 @@
            Note = 'Local LLM engine (NSSM service under LocalService, loopback only, no cloud). Bridge: tools/localllm.' }
         @{ Id = 'hermes'; Name = 'Hermes Desktop'; Host = 'arcade'; Kind = 'baremetal'; Icon = 'hermes'
            Role = 'Agentic orchestrator (Claude Pro, agy and claude subagents, Telegram bot, Android app).'
-           Note = 'Official Nous Research MSIX (PLAN-HERMES.md). Silent Session 1 host gateway, Pocket ID OIDC.' }
+           Note = 'Official Nous Research MSIX (PLANS/PLAN-HERMES.md). Silent Session 1 host gateway, Pocket ID OIDC.' }
 
         # --- ARCADE: Scheduled Tasks of the media pipeline (page Media) ---
         @{ Id = 'task-tmm-watcher'; Name = 'TMM-Plex-Watcher'; Host = 'arcade'; Kind = 'task'; TaskName = 'TMM-Plex-Watcher'
@@ -351,7 +351,7 @@
         @{ Hostname = 'seerr.homelab.example';     Service = 'seerr';       Via = 'caddy'; Backend = '198.51.100.20:5055'; Exposure = 'public-crowdsec'
            Note = 'Public since 2026-10-27 (Faginux). Before, tailnet only.' }
         @{ Hostname = 'id.homelab.example';        Service = 'pocket-id';   Via = 'caddy'; Backend = '198.51.100.20:1411'; Exposure = 'public-crowdsec'
-           Note = 'Public since 2026-12-14 (Faginux, P7 of PLAN-POCKET-ID.md). Before (2026-12-11 to 2026-12-14): tailnet only.' }
+           Note = 'Public since 2026-12-14 (Faginux, P7 of PLANS/PLAN-POCKET-ID.md). Before (2026-12-11 to 2026-12-14): tailnet only.' }
         # immich: public, but DNS only (the Cloudflare proxy limits a request body to 100 MB).
         @{ Hostname = 'immich.homelab.example';    Service = 'immich';      Via = 'caddy'; Backend = '192.0.2.10:2283';  Exposure = 'public-crowdsec'; Dns = 'public-ip'
            Note = 'Public since 2026-10-27 (Faginux), for the phone backup with no VPN. DNS only to the public IP, kept current by dynamic_dns in Caddy. Before (2026-10-20 to 2026-10-27): tailnet only.' }
@@ -369,11 +369,11 @@
         # Sauron, since 2026-12-06. Kuma (status page) and Scrutiny have no login: private only.
         @{ Hostname = 'uptime.homelab.example';    Service = 'uptime-kuma'; Via = 'caddy'; Backend = '198.51.100.20:3001'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
         @{ Hostname = 'scrutiny.homelab.example';  Service = 'scrutiny';    Via = 'caddy'; Backend = '198.51.100.20:8085'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
-        # Forgejo (PLAN-FORGEJO.md, 2026-12-11) and Hermes Desktop (PLAN-HERMES.md, 2026-12-17): tailnet only.
+        # Forgejo (PLANS/PLAN-FORGEJO.md, 2026-12-11) and Hermes Desktop (PLANS/PLAN-HERMES.md, 2026-12-17): tailnet only.
         @{ Hostname = 'git.homelab.example';       Service = 'forgejo';     Via = 'caddy'; Backend = '198.51.100.20:3000'; Exposure = 'tailnet-enforced'; Dns = 'tailnet'
            Note = 'Git over SSH connects directly to port 2222 of the-grid without Caddy.' }
         @{ Hostname = 'hermes.homelab.example';    Service = 'hermes';      Via = 'caddy'; Backend = '198.51.100.10:9120';   Exposure = 'tailnet-enforced'; Dns = 'tailnet'
-           Note = 'Tailnet only (PLAN-HERMES.md H5). Pocket ID OIDC passkey sign-in for web and Android app.' }
+           Note = 'Tailnet only (PLANS/PLAN-HERMES.md H5). Pocket ID OIDC passkey sign-in for web and Android app.' }
 
         # Direct DNS record to the Tailscale IP of the host, no Caddy.
         @{ Hostname = 'nomachine.homelab.example'; Service = 'nomachine';   Via = 'direct'; From = 'tailscale'; Backend = '198.51.100.10:4000'; Exposure = 'dns-only' }

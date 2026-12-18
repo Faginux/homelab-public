@@ -1,6 +1,6 @@
 # komodo-gate — the CVE "gate" for Komodo updates
 
-komodo-gate replaces the CVE part of DockHand (`PIANO-KOMODO-SECRETS-GATE.md`, Phase 3). The
+komodo-gate replaces the CVE part of DockHand (`PLANS/PIANO-KOMODO-SECRETS-GATE.md`, Phase 3). The
 Komodo poll marks the services that have a newer image. For each of these services, the gate scans
 **the running image and the candidate image** with Trivy. It applies the rule **"More than
 current"**. It writes to Telegram when something changes.

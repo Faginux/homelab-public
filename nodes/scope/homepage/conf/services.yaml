@@ -10,7 +10,7 @@
 # - Widgets on: Uptime Kuma, Scrutiny, Komodo, Seerr and Tdarr. Read
 #   README.md, "Widgets".
 
-# Sauron (PLAN-SAURON.md): the "all seeing eye". One owner for each type of
+# Sauron (PLANS/PLAN-SAURON.md): the "all seeing eye". One owner for each type of
 # alert, all to Telegram: Beszel = hosts, Uptime Kuma = services,
 # Scrutiny = disks. The two new widgets need no secret.
 - Sauron:

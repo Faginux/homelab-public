@@ -1,7 +1,7 @@
 # scrutiny-windows: Scrutiny collector on ARCADE
 
 The collector reads the S.M.A.R.T. data of the 10 disks of ARCADE once a day and sends it to
-the Scrutiny hub on the-grid (`nodes/the-grid/scrutiny/`). Part of Sauron (`PLAN-SAURON.md`).
+the Scrutiny hub on the-grid (`nodes/the-grid/scrutiny/`). Part of Sauron (`PLANS/PLAN-SAURON.md`).
 
 | Item | Value |
 |---|---|

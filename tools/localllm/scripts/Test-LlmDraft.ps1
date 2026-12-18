@@ -32,7 +32,7 @@
     Check one draft and return exit code 1 when any check fails.
 
 .NOTES
-    v1.0 (2026-12-02). Safety gate for local LLM drafts (PLAN-LOCAL-LLM.md, sections 6 and 11).
+    v1.0 (2026-12-02). Safety gate for local LLM drafts (PLANS/PLAN-LOCAL-LLM.md, sections 6 and 11).
 #>
 [CmdletBinding()]
 param(

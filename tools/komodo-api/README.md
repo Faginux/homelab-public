@@ -3,7 +3,7 @@
 `Invoke-KomodoApi.ps1` calls the Komodo API (`/read`, `/write`, `/execute`). It uses the key of
 the service user **`claude-ops`**. With this script, Claude Code manages the Stacks of
 ARCADE without the UI. The reason: the action buttons of the UI do not respond to the clicks
-of the browser extension (2026-10-02). For the context, read `PIANO-KOMODO-SECRETS-GATE.md`
+of the browser extension (2026-10-02). For the context, read `PLANS/PIANO-KOMODO-SECRETS-GATE.md`
 §2b.3.
 
 ## Scope
@@ -17,10 +17,10 @@ real key gives these permissions (read again on 2026-12-06):
 | 12 Stacks (V4 and the-grid) | Execute + Inspect + Logs |
 | `recyclarr` (V4), `scrutiny` and `uptime-kuma` (the-grid, since 2026-12-06): created by `claude-ops` | Write + Inspect + Logs + Terminal. Komodo gives these permissions to the creator. Faginux keeps them on these Stacks by choice. |
 | Server `the-grid` | Read + Inspect + Logs + Attach |
-| Server `arcade` | Read + Inspect + Logs + Attach. Faginux removed Attach on 2026-11-25 and gave it again for `PLAN-SAURON.md`. He keeps it for some time (decision of 2026-12-06), so that the key can create Stacks. |
+| Server `arcade` | Read + Inspect + Logs + Attach. Faginux removed Attach on 2026-11-25 and gave it again for `PLANS/PLAN-SAURON.md`. He keeps it for some time (decision of 2026-12-06), so that the key can create Stacks. |
 | Procedure "Poll updates (mai deploy)" | Execute |
 
-The risk of Attach (security audit run 1, `PLAN-SECURITY-AUDIT.md`, lead
+The risk of Attach (security audit run 1, `PLANS/PLAN-SECURITY-AUDIT.md`, lead
 `komodo-claude-ops-attach-create-stack-docker-socket-escalation`): with Attach, the key can create
 a Stack on a Server and get Write on it as its creator. Periphery runs as root with the Docker
 socket read-write, so a deploy of that Stack gives full control of Docker on that host. That is
@@ -72,7 +72,7 @@ One path can do actions without a new confirmation: the Scheduled Task
 `tools/claude-ops/Invoke-ClaudeOps.ps1 -Execute` only. That script allows only PullStack,
 DeployStack and RestartStack of one service in an approved list, with an automatic rollback.
 The task cannot call this script (`Invoke-KomodoApi.ps1`) directly: its permissions deny it.
-The rule and its limits are in `CLAUDE.md` (Regola numero uno) and in `PLAN-CLAUDE-OPS.md`.
+The rule and its limits are in `CLAUDE.md` (Regola numero uno) and in `PLANS/PLAN-CLAUDE-OPS.md`.
 
 ## Credentials
 

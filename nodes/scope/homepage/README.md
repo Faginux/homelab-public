@@ -8,14 +8,14 @@ Homepage is **not** a monitor. It does not keep history and it does not send ale
 
 - URL: `https://home.homelab.example` (tailnet only)
 - Container: `homepage`, port `198.51.100.30:3000`
-- Deployment steps and status: `PIANO-HOMEPAGE.md`
+- Deployment steps and status: `PLANS/PIANO-HOMEPAGE.md`
 
 ## Why these decisions
 
 | Decision | Reason |
 |---|---|
 | Homepage, not Homarr, Dashy or Glance | The config is YAML in git. Secrets come from `.env` with `{{HOMEPAGE_VAR_*}}`. There is no state to back up. Homarr keeps its config in a database. |
-| scope, not the-grid | The scope is the "testing-monitoring" node (`PIANO-DECLASSAMENTO-scope.md`). If you move the stack to the-grid, change only the IP in the Caddyfile and in `ports`. |
+| scope, not the-grid | The scope is the "testing-monitoring" node (`PLANS/PIANO-DECLASSAMENTO-scope.md`). If you move the stack to the-grid, change only the IP in the Caddyfile and in `ports`. |
 | Port on the Tailscale IP only | Homepage has **no authentication**. The upstream docs say that a public deployment must have a reverse proxy or a VPN that does the authentication. |
 | Caddy route with `remote_ip 100.64.0.0/10` | It is the only access control. The `*.homelab.example` wildcard goes to Cloudflare, so a private DNS record alone is not sufficient. This is the same schema as `komodo` and `dockhand`. |
 | `tailscale-wait-online` on the scope | Without it, Docker can start before Tailscale has its IP, and the port bind fails at boot. This is the same fix as on the-grid (`nodes/scope/systemd/README.md`). |
@@ -24,7 +24,7 @@ Homepage is **not** a monitor. It does not keep history and it does not send ale
 | Directory `conf/`, not `config/` | `.gitignore` ignores `nodes/*/*/config/`. A `config/` directory would not go into git, and git would show no error. |
 | All 9 config files are in `conf/` | Homepage copies a default file when a file is missing. In a read-only directory the copy fails and the container stops (`checkAndCopyConfig`, `process.exit(1)`). |
 | `LOG_TARGETS=stdout` | Without it, Homepage writes `logs/homepage.log` into the config directory. Read the logs with `docker logs homepage`. |
-| `mem_limit: 384m` | This protects the Beszel hub on a node with about 4 GB of RAM. The value is an estimate. Measure the real use (`PIANO-HOMEPAGE.md`, P9). |
+| `mem_limit: 384m` | This protects the Beszel hub on a node with about 4 GB of RAM. The value is an estimate. Measure the real use (`PLANS/PIANO-HOMEPAGE.md`, P9). |
 | Image `v2.5.0` | It is the release of the source code that was read to write this config (10/10/2026). The digest is added before the first start (P3). |
 
 ## Widgets
@@ -33,7 +33,7 @@ Homepage is **not** a monitor. It does not keep history and it does not send ale
 
 | Service | Widget | Credentials |
 |---|---|---|
-| Uptime Kuma | `uptimekuma` (up, down, uptime, incident). On since Sauron (`PLAN-SAURON.md`, 06/12/2026) | None. Kuma has no read API: the widget reads the **published** status page `sauron` on `198.51.100.20:3001`. That page has no login, so Kuma listens on the Tailscale IP of the-grid only. |
+| Uptime Kuma | `uptimekuma` (up, down, uptime, incident). On since Sauron (`PLANS/PLAN-SAURON.md`, 06/12/2026) | None. Kuma has no read API: the widget reads the **published** status page `sauron` on `198.51.100.20:3001`. That page has no login, so Kuma listens on the Tailscale IP of the-grid only. |
 | Scrutiny | `scrutiny` (disks passed, failed, unknown). On since Sauron (06/12/2026) | None. Scrutiny has no authentication: the widget reads `198.51.100.20:8085` (Tailscale IP only). |
 | Komodo | `komodo`, `showSummary: true` (servers, stacks, containers) | API key **read-only**. The widget sends `POST <url>/read` with the headers `X-API-Key` and `X-API-Secret`. |
 | Seerr | `seerr` (requests: pending, approved, completed). On since E1 (14/10/2026) | API key of Seerr, with **admin rights** (there is no read-only key). The widget sends `GET <url>/api/v1/request/count` with the header `X-API-Key`. |
@@ -47,7 +47,7 @@ signs in on the PocketBase collection `_superusers` (`authv2`). The version 1 en
 can change all the data of the hub, and there is no read-only mode. The password would stay in a
 container without authentication. The status dot (`siteMonitor`) already shows if the hub answers.
 The commented `widget:` block in `conf/services.yaml` stays as a note. The facts are in
-`PIANO-HOMEPAGE.md`, section *E5 dropped*.
+`PLANS/PIANO-HOMEPAGE.md`, section *E5 dropped*.
 
 ### Host metrics (Glances)
 
@@ -67,7 +67,7 @@ Tailscale IP. The Glances blocks have no link in the page (`pointer-events: none
 
 Faginux decided not to add the widgets of Radarr, Sonarr and Paperless (14/10/2026). Each one uses
 the only API key of the service, and that key has **full rights** (for example, it can delete
-movies in Radarr). The decision is in `PIANO-HOMEPAGE.md`, section *Evaluation of the widgets*.
+movies in Radarr). The decision is in `PLANS/PIANO-HOMEPAGE.md`, section *Evaluation of the widgets*.
 
 The card *Tdarr Node* has no widget. The state of the node is only in `/api/v2/get-nodes`, and that
 answer holds the API key of the node (`config.apiKey`). The widget `customapi` sends the whole

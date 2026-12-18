@@ -1,7 +1,7 @@
 # immich-queue-window: the ML queues of Immich run at night only
 
 `Set-ImmichMlQueue.ps1` pauses four queues of Immich in the day and resumes them at night. In the
-day, the GPU of ARCADE then has free VRAM for the local LLM (`PLAN-LOCAL-LLM.md`, step M1b-B).
+day, the GPU of ARCADE then has free VRAM for the local LLM (`PLANS/PLAN-LOCAL-LLM.md`, step M1b-B).
 
 ## Why
 

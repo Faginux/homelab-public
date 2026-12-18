@@ -2,7 +2,7 @@
 <#
   Invoke-TheGridBackupPull.ps1  -  v1.1  (2026-11-25)
   Brings the backups that the-grid makes to ARCADE. ARCADE downloads them (pull).
-  the-grid has no key to connect to this host (PIANO-DECLASSAMENTO-scope.md, Part A, D1).
+  the-grid has no key to connect to this host (PLANS/PIANO-DECLASSAMENTO-scope.md, Part A, D1).
   The Scheduled Task the-grid-BackupPull starts it through Invoke-TheGridBackupPull.vbs.
 
   On the-grid (refer to README.md in this folder):
@@ -26,7 +26,7 @@
   writes), not from the file date. sftp get does not keep the dates, and a copy
   keeps the name.
 
-  v1.1 (security audit run 1, PLAN-SECURITY-AUDIT.md): the names come from the-grid, so V4
+  v1.1 (security audit run 1, PLANS/PLAN-SECURITY-AUDIT.md): the names come from the-grid, so V4
   does not trust them. A name must match ^[A-Za-z0-9._-]+$ and its local path must stay
   in the destination folder, or the script skips it and reports it. A name timestamp
   later than now + $MaxClockSkewHours is not used for retention or freshness: a

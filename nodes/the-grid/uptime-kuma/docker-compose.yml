@@ -1,7 +1,7 @@
 # =============================================================================
 #  Stack: UPTIME KUMA  --  the-grid (GMKtec NucBox G11)
 #  Availability of the services (HTTP, TCP, certificates, push heartbeats of
-#  the cron jobs). Part of "Sauron" (PLAN-SAURON.md). Kuma does NOT watch the
+#  the cron jobs). Part of "Sauron" (PLANS/PLAN-SAURON.md). Kuma does NOT watch the
 #  hosts: Beszel does that, so a host down gives one alert, not two.
 #  Kuma on the-grid and the Beszel hub on the scope watch each other.
 #
@@ -12,7 +12,7 @@
 #     ops, the owner of /srv/docker: the data folder needs no chown.
 #   - Port on the Tailscale IP of the-grid only. Homepage (scope) reads the status
 #     page "sauron" on this address. The status page has no login: never bind
-#     it on 0.0.0.0. Port 3001 (3000 is kept for Forgejo, PLAN-FORGEJO.md).
+#     it on 0.0.0.0. Port 3001 (3000 is kept for Forgejo, PLANS/PLAN-FORGEJO.md).
 #   - No Docker socket: the "docker container" monitor type is not used.
 #   - Database: SQLite (choose it in the first-run screen). One file in
 #     /srv/docker/uptime-kuma/data, so dvb-local must stop the container before

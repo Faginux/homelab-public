@@ -1,7 +1,7 @@
 <#
   Export-ArrCfState.ps1  -  v1.0  (2026-11-21).
   Reads the custom formats (CF) and the quality profiles of Radarr and Sonarr
-  on ARCADE and writes a baseline for PLAN-RECYCLARR.md (step R2).
+  on ARCADE and writes a baseline for PLANS/PLAN-RECYCLARR.md (step R2).
   For each app it writes these files:
     - <app>-customformat.json    the raw response of GET /api/v3/customformat
     - <app>-qualityprofile.json  the raw response of GET /api/v3/qualityprofile

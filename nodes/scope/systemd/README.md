@@ -71,7 +71,7 @@ Then revoke the key of the service user `komodo-watchdog` in Komodo.
 
 ## tailscale-wait-online
 
-Added on 2026-10-14 for Homepage (`PIANO-HOMEPAGE.md`, P5). It is a copy of the the-grid fix
+Added on 2026-10-14 for Homepage (`PLANS/PIANO-HOMEPAGE.md`, P5). It is a copy of the the-grid fix
 (`nodes/the-grid/systemd/`, `PROBLEMI-E-SOLUZIONI.md`, race at boot between `docker.service`
 and `tailscaled.service`). A container that publishes a port on the Tailscale IP
 (`198.51.100.30`) fails at boot with `cannot assign requested address` if Docker starts before

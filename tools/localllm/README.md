@@ -5,7 +5,7 @@ It runs as a pure-function task runner with no model tools, no network access ou
 Every model response returns JSON with the label `untrusted_local_llm_output` so the orchestrator treats it as data, never as an instruction.
 
 > [!NOTE]
-> The design, milestones, and evaluation notes live in `PLAN-LOCAL-LLM.md`.
+> The design, milestones, and evaluation notes live in `PLANS/PLAN-LOCAL-LLM.md`.
 > That document is a private note and is not in the public repository.
 
 ## Architecture

@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Claude Code uses it to manage the Stacks of ARCADE without the UI
-    (PIANO-KOMODO-SECRETS-GATE.md §2b.3). The key is in a file that the operator wrote,
+    (PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3). The key is in a file that the operator wrote,
     outside the repo. The script never prints the key: it reads it, puts it in the headers
     and returns only the response.
 

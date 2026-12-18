@@ -1,6 +1,6 @@
 # =============================================================================
 #  Stack: CADDY + CROWDSEC  --  the-grid (GMKtec NucBox G11)
-#  Phase 8. Cutover of the edge from ARCADE. See PIANO-MIGRAZIONE-STACK-the-grid.md
+#  Phase 8. Cutover of the edge from ARCADE. See PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md
 #  Phase 8 for the complete strategy (parallel with no traffic -> validation
 #  -> CrowdSec -> port forward -> stop of the source Caddy).
 #
@@ -79,7 +79,7 @@ services:
     # Pinned BY DIGEST on 2026-10-14, on the running build (v1.8.1 of
     # 2026-09-03). That day ":v1.8.1" and ":latest" had the same digest.
     # Before, it was ":latest" and Watchtower updated it on the 1st of the month.
-    # We removed Watchtower on the-grid on 14/10 (PIANO-KOMODO-SECRETS-GATE.md, Phase 4).
+    # We removed Watchtower on the-grid on 14/10 (PLANS/PIANO-KOMODO-SECRETS-GATE.md, Phase 4).
     # The caddy stack stays outside Komodo. Update it by hand, like Caddy:
     # new tag + digest, dry-run, recreate with the OK of the operator.
     # 2026-10-30: v1.8.1 -> v1.8.2 (notes read: no breaking change; the file datasource, the only one

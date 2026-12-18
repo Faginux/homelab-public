@@ -7,7 +7,7 @@
 #
 #  1) yamtrack-redis removed from the `proxy` network. On ARCADE it is the only
 #     datastore of the whole fleet on that network (known violation, see
-#     PIANO-MIGRAZIONE-STACK-the-grid.md §2.1 point 4 and CLAUDE.md). It is a redis
+#     PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md §2.1 point 4 and CLAUDE.md). It is a redis
 #     with no auth that every exposed container can reach. Here there is no need
 #     to declare the network. `proxy` is a network of ARCADE. It does not exist
 #     on the-grid. yamtrack and yamtrack-redis share only the default project
@@ -41,12 +41,12 @@ services:
       # Without this, dvb-local copies the SQLite file hot during the backup.
       # See nodes/the-grid/backup/README.md "When a new stack arrives".
       - "docker-volume-backup.stop-during-backup=true"
-      # Managed by Komodo since 2026-09-24 (PIANO-KOMODO-SECRETS-GATE.md Phase 2):
+      # Managed by Komodo since 2026-09-24 (PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 2):
       # updates go through the gate + manual Deploy, not through Watchtower.
       - "com.centurylinklabs.watchtower.enable=false"
     environment:
       - TZ=Europe/Rome
-      # SECRET and STEAM_API_KEY from a file (since 2026-09-23, PIANO-KOMODO-SECRETS-GATE.md
+      # SECRET and STEAM_API_KEY from a file (since 2026-09-23, PLANS/PIANO-KOMODO-SECRETS-GATE.md
       # Phase 1). `docker compose config` shows only the path. Three traps in
       # config/settings.py (checked in the container).
       #  - With no SECRET and no SECRET_FILE, Django SILENTLY uses a key

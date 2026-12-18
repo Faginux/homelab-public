@@ -1,7 +1,7 @@
 # Uptime Kuma (the-grid): availability of the services
 
 Uptime Kuma checks each service of the homelab every 60 seconds and sends a Telegram message when
-a service goes down or comes back. It is the "services" part of Sauron (`PLAN-SAURON.md`).
+a service goes down or comes back. It is the "services" part of Sauron (`PLANS/PLAN-SAURON.md`).
 
 | Item | Value |
 |---|---|

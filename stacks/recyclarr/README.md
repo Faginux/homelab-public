@@ -3,7 +3,7 @@
 Recyclarr keeps the custom format (CF) definitions of Radarr and Sonarr equal to the TRaSH
 Guides. It manages only the CFs in `configs/*.yml`. It does not set a score: Faginux sets the scores
 in the UI of the app (decision O16 of the plan). Recyclarr does not add a CF, does not delete a CF
-and does not change the quality profiles. The plan and the decisions D1 to D13 are in `PLAN-RECYCLARR.md` at the root
+and does not change the quality profiles. The plan and the decisions D1 to D13 are in `PLANS/PLAN-RECYCLARR.md` at the root
 of the repo.
 
 Radarr and Sonarr are bare metal Windows services on this host. Recyclarr reaches them on the

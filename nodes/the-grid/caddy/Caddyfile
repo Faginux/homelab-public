@@ -160,7 +160,7 @@
                 }
         }
 
-        # Pocket ID (PLAN-POCKET-ID.md), phase B: public, Cloudflare proxy and
+        # Pocket ID (PLANS/PLAN-POCKET-ID.md), phase B: public, Cloudflare proxy and
         # CrowdSec. header_up: Pocket ID gets one address, the client IP that Caddy
         # found (Cf-Connecting-Ip behind Cloudflare).
         @pocketid host id.homelab.example
@@ -196,7 +196,7 @@
         # The DNS points to the Tailscale IP of the-grid, but this alone is NOT enough.
         # Port 443 of the router reaches Caddy from the whole Internet.
         # Whoever sends the right name to the public IP could reach the backend
-        # (finding F1, PIANO-MAPPA-HOMELAB.md). Since 2026-10-20 each matcher has
+        # (finding F1, PLANS/PIANO-MAPPA-HOMELAB.md). Since 2026-10-20 each matcher has
         # remote_ip on the TCP peer. Only the tailnet passes, and the rest goes
         # to the 404 fallback.
         # No CrowdSec - traffic only from the trusted VPN.
@@ -267,7 +267,7 @@
                 reverse_proxy 198.51.100.30:3000
         }
 
-        # Sauron (PLAN-SAURON.md), both on the-grid and on its Tailscale IP only.
+        # Sauron (PLANS/PLAN-SAURON.md), both on the-grid and on its Tailscale IP only.
         # Uptime Kuma: the status page /status/sauron has no login, so the
         # route must stay private. Same scheme as home: remote_ip on the TCP peer.
         @uptime {
@@ -287,7 +287,7 @@
                 reverse_proxy 198.51.100.20:8085
         }
 
-        # Forgejo (Git server, PLAN-FORGEJO.md, D4): private, tailnet only.
+        # Forgejo (Git server, PLANS/PLAN-FORGEJO.md, D4): private, tailnet only.
         # Git over SSH does not pass here: clients use port 2222 of the-grid direct.
         @forgejo {
                 host git.homelab.example
@@ -306,7 +306,7 @@
                 reverse_proxy 198.51.100.20:8030
         }
 
-        # Hermes Agent Webapp and mobile app backend (PLAN-HERMES.md): private,
+        # Hermes Agent Webapp and mobile app backend (PLANS/PLAN-HERMES.md): private,
         # tailnet only. Backend runs on the Tailscale IP of ARCADE with
         # Pocket ID OIDC sign-in. flush_interval -1 keeps streaming replies live.
         @hermes {

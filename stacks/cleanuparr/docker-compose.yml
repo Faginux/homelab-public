@@ -18,7 +18,7 @@
 #  Refer to PROBLEMI-E-SOLUZIONI.md §7.5 for the incident of that removal.
 #
 #  No secret in the compose: no Phase 1 before Komodo. First Stack of
-#  ARCADE in Komodo (2026-10-02, PIANO-KOMODO-SECRETS-GATE.md §2b.3): Run
+#  ARCADE in Komodo (2026-10-02, PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3): Run
 #  Directory /run/desktop/mnt/host/s/github/homelab/stacks/cleanuparr, Project
 #  Name cleanuparr, empty Environment. Not in Watchtower: updates go through the gate.
 #

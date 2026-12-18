@@ -4,7 +4,7 @@ release-check reads the `image:` lines of the compose files in the repo. It asks
 for newer versions. It writes to Telegram when something changes.
 
 **The tool never pulls and never deploys.** It reads the compose files and the public registries
-only. Plan: `PIANO-RELEASE-CHECK.md`.
+only. Plan: `PLANS/PIANO-RELEASE-CHECK.md`.
 
 ## One round
 
@@ -128,7 +128,7 @@ scp $env:TEMP\release-check the-grid:/tmp/release-check
 
 `-json` prints the images with news as JSON on stdout (name, places, pin, safe, major, security,
 error) and exits. It sends no message, saves no state and needs no secret. The log goes to stderr.
-The weekly task reads this output (`PLAN-RELEASE-AUTOUPDATE.md`).
+The weekly task reads this output (`PLANS/PLAN-RELEASE-AUTOUPDATE.md`).
 
 Flags: `-repo` (root of the clone, default `.`), `-config`, `-secrets-dir`, `-state` (default
 `$STATE_DIRECTORY/state.json`), `-host-label`, `-dry-run` (or `DRY_RUN=1`).

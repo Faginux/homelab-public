@@ -1,7 +1,7 @@
 // komodo-watchdog: it asks Komodo for the state of the Servers. It sends a Telegram
 // message when a Server, or the API, does not answer for more than one check in a row.
 // It also sends one when it answers again. It runs on the scope to monitor the-grid and ARCADE from outside.
-// Plan: PIANO-KOMODO-SECRETS-GATE.md, Phase 2b. Use and installation: README.md.
+// Plan: PLANS/PIANO-KOMODO-SECRETS-GATE.md, Phase 2b. Use and installation: README.md.
 package main
 
 import (

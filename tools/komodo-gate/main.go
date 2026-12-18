@@ -1,7 +1,7 @@
 // komodo-gate: for each service in Komodo that has a newer image, it scans the
 // current image and the candidate with Trivy. It applies "More than current".
 // It sends a Telegram message when something changes. It never deploys.
-// Plan: PIANO-KOMODO-SECRETS-GATE.md, Phase 3. Use and installation: README.md.
+// Plan: PLANS/PIANO-KOMODO-SECRETS-GATE.md, Phase 3. Use and installation: README.md.
 package main
 
 import (

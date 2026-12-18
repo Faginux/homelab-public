@@ -2,7 +2,7 @@
   New-RecyclarrSecretsFile.ps1  -  v1.1  (2026-11-21).
   v1.1: the summary line shows also when the tests pass (v1.0 lost it: the
   table of the first object type hid the second object type).
-  Writes secrets.yml for the Recyclarr stack (PLAN-RECYCLARR.md, step R3, D6
+  Writes secrets.yml for the Recyclarr stack (PLANS/PLAN-RECYCLARR.md, step R3, D6
   and D12). The file has four keys: radarr_url, radarr_api_key, sonarr_url and
   sonarr_api_key.
 
@@ -108,7 +108,7 @@ function Get-HttpStatusCode {
 # 1. Check the target before the script reads a key.
 $outputDir = Split-Path -Parent $OutputPath
 if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) {
-    throw "The folder $outputDir does not exist. Make it first (PLAN-RECYCLARR.md, R3 step 3)."
+    throw "The folder $outputDir does not exist. Make it first (PLANS/PLAN-RECYCLARR.md, R3 step 3)."
 }
 if ((Test-Path -LiteralPath $OutputPath) -and -not $Force) {
     throw "The file $OutputPath exists. The script does not overwrite it. Use -Force to write it again."
@@ -116,7 +116,7 @@ if ((Test-Path -LiteralPath $OutputPath) -and -not $Force) {
 
 # 2. Read each app and test the new URL. The lines stay in memory until all tests pass.
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add('# Recyclarr secrets (PLAN-RECYCLARR.md, D6). New-RecyclarrSecretsFile.ps1 writes this file.')
+$lines.Add('# Recyclarr secrets (PLANS/PLAN-RECYCLARR.md, D6). New-RecyclarrSecretsFile.ps1 writes this file.')
 $lines.Add('# Do not put this file in git.')
 $keyNames = New-Object System.Collections.Generic.List[string]
 $results = foreach ($appName in $ConfigPathByApp.Keys) {

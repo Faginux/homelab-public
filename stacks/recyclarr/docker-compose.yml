@@ -4,7 +4,7 @@
 #  (bare metal apps on this host) equal to the TRaSH Guides. It manages only
 #  the CFs in configs/*.yml. It does not set a score (O16): Faginux sets the
 #  scores in the UI. It does not change the quality profiles.
-#  Plan and decisions: PLAN-RECYCLARR.md at the root of the repo.
+#  Plan and decisions: PLANS/PLAN-RECYCLARR.md at the root of the repo.
 #
 #  Two services:
 #    recyclarr  The built-in cron of the image runs the sync (CRON_SCHEDULE).

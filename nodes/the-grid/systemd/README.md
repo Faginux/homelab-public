@@ -384,7 +384,7 @@ sed 's|^current=$(find_drift)$|current="DRIFT: [TEST] drift finto, ignora"|' \
 
 ## SHA-256 manifest of the backups — `backup-sha256-manifest.*`
 
-This timer exists since 2026-10-02 (`PIANO-DECLASSAMENTO-scope.md`, A.2). ARCADE downloads the
+This timer exists since 2026-10-02 (`PLANS/PIANO-DECLASSAMENTO-scope.md`, A.2). ARCADE downloads the
 backups of the-grid with the user `v4pull`. This user has only read-only SFTP, and it cannot run
 `sha256sum` on the-grid (`tools/the-grid-backup-pull/README.md`). the-grid prepares the hash for ARCADE.
 
@@ -444,7 +444,7 @@ round took 1 s. The hashes were identical to the hashes of the dry-run.
 ## CVE gate on Komodo updates — `komodo-gate.*`
 
 The code, the choices and the tests are in `tools/komodo-gate/README.md`
-(`PIANO-KOMODO-SECRETS-GATE.md`, Phase 3). This section has only the installation.
+(`PLANS/PIANO-KOMODO-SECRETS-GATE.md`, Phase 3). This section has only the installation.
 
 The timer runs every morning at **07:45**. This is 45 minutes after the Procedure
 "Poll updates (mai deploy)" of Komodo (07:00). For every service with an update, Trivy scans the
@@ -492,7 +492,7 @@ ls -la /var/lib/komodo-gate/                                 # state.json di ops
 ## Release check of the pinned images — `release-check.*`
 
 The code, the choices and the tests are in `tools/release-check/README.md`
-(`PIANO-RELEASE-CHECK.md`). This section has only the installation.
+(`PLANS/PIANO-RELEASE-CHECK.md`). This section has only the installation.
 
 The timer runs every morning at **08:05**. This is 20 minutes after the CVE gate (07:45). The tool
 reads the `image:` lines of the compose files in the clone of the repo on the-grid. It asks the public

@@ -1,7 +1,7 @@
 # the-grid-backup-pull — the backups of the-grid on ARCADE
 
 Every morning, ARCADE **downloads** the encrypted archives that the-grid produces. This started on
-2026-10-02 (`PIANO-DECLASSAMENTO-scope.md`, Part A). The download replaces, as the offsite copy of
+2026-10-02 (`PLANS/PIANO-DECLASSAMENTO-scope.md`, Part A). The download replaces, as the offsite copy of
 the-grid, `dvb-remote-scope`. That service wrote to an scope that corrupts writes
 (`PROBLEMI-E-SOLUZIONI.md` §11.5).
 
@@ -19,7 +19,7 @@ The archives already exist (`dvb-local`). There is no second tar/gzip/age on the
 
 | Where | What | Versioned in |
 |---|---|---|
-| the-grid | user `v4pull`, `nologin`, password `*`, home `/var/lib/v4pull` (outside the chroot) | — (commands in `PIANO-DECLASSAMENTO-scope.md` A.1) |
+| the-grid | user `v4pull`, `nologin`, password `*`, home `/var/lib/v4pull` (outside the chroot) | — (commands in `PLANS/PIANO-DECLASSAMENTO-scope.md` A.1) |
 | the-grid | `Match User v4pull`: chroot `/srv/backup`, `internal-sftp -R`, no TTY/forwarding | `nodes/the-grid/sshd/20-v4pull.conf` |
 | the-grid | `authorized_keys` of root, `restrict,from="192.0.2.10,198.51.100.10"` | — |
 | the-grid | `backup-sha256-manifest.timer` (03:40). It writes `<archivio>.sha256` next to each archive. | `nodes/the-grid/systemd/` |
@@ -89,7 +89,7 @@ $action   = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument '"S:\github
 $trigger  = New-ScheduledTaskTrigger -Daily -At '05:40'
 $trigger.StartBoundary = ([datetime]::Today.AddHours(5).AddMinutes(40)).ToString('s')   # no UTC offset: follow summer and winter time
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName 'the-grid-BackupPull' -Action $action -Trigger $trigger -Settings $settings -Description 'Pull dei backup cifrati di the-grid (PIANO-DECLASSAMENTO-scope.md, A.4)'
+Register-ScheduledTask -TaskName 'the-grid-BackupPull' -Action $action -Trigger $trigger -Settings $settings -Description 'Pull dei backup cifrati di the-grid (PLANS/PIANO-DECLASSAMENTO-scope.md, A.4)'
 ```
 
 The task uses the user of Faginux, `Interactive` and `Limited`, like the other tasks. The task starts

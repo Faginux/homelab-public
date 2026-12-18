@@ -1,12 +1,12 @@
 # =============================================================================
 #  Stack: PAPERLESS-NGX  --  the-grid (GMKtec NucBox G11)
 #  Phase 6. Migration through document_exporter/document_importer, NEVER direct
-#  copy of files/volumes -- see PIANO-MIGRAZIONE-STACK-the-grid.md Phase 6.
+#  copy of files/volumes -- see PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md Phase 6.
 #
 #  Source export: 35 documents, 36.3 MB. The export ran on 2026-08-28 from paperless-ngx
 #  on ARCADE (image ghcr.io/paperless-ngx/paperless-ngx@sha256:3838b9a4
 #  2..., created 2026-08-01).
-#  The operator migrated Paperless on 2026-08-28 (PIANO-MIGRAZIONE-STACK-the-grid.md, Phase 6).
+#  The operator migrated Paperless on 2026-08-28 (PLANS/PIANO-MIGRAZIONE-STACK-the-grid.md, Phase 6).
 #  For a new import, use an empty database. The official doc of
 #  document_importer requires it. First up, then import, never the contrary.
 #
@@ -67,7 +67,7 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
-      # Password from a file (since 2026-09-23, PIANO-KOMODO-SECRETS-GATE.md Phase 1).
+      # Password from a file (since 2026-09-23, PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 1).
       # It REPLACES POSTGRES_PASSWORD, do not put them together. file_env of the
       # entrypoint exits with an error if it finds both. With a DB already
       # initialized it does not even read the file (it serves only to initdb).
@@ -163,7 +163,7 @@ services:
       - type: bind
         source: /srv/docker/paperless/consume
         target: /usr/src/paperless/consume
-    # No env_file (since 2026-09-24, PIANO-KOMODO-SECRETS-GATE.md Phase 1
+    # No env_file (since 2026-09-24, PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 1
     # way b). It brought ALL the .env into the container, including COMPOSE_PROJECT_NAME
     # and POSTGRES_* that the app does not need. Any variable added in the
     # future, secrets included, would have ended in the config that Komodo saves.
@@ -176,7 +176,7 @@ services:
       # Same file as the password of `db`: the two copies cannot diverge.
       - PAPERLESS_DBPASS_FILE=/run/secrets/paperless_db_password
       - PAPERLESS_SECRET_KEY_FILE=/run/secrets/paperless_secret_key
-      # OIDC through Pocket ID (PLAN-POCKET-ID.md, P10). New social signups stay
+      # OIDC through Pocket ID (PLANS/PLAN-POCKET-ID.md, P10). New social signups stay
       # off. The existing admin links the account from My Profile.
       - PAPERLESS_APPS=allauth.socialaccount.providers.openid_connect
       - PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false

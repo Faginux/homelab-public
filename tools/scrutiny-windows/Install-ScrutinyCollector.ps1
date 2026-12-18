@@ -3,7 +3,7 @@
     Install the Scrutiny collector on ARCADE and register its daily Scheduled Task.
 
 .DESCRIPTION
-    Part of "Sauron" (PLAN-SAURON.md). The collector reads the S.M.A.R.T. data of the disks
+    Part of "Sauron" (PLANS/PLAN-SAURON.md). The collector reads the S.M.A.R.T. data of the disks
     with smartctl and sends it to the Scrutiny hub on the-grid.
 
     Without -Apply the script changes nothing: it shows each step (dry run).
@@ -123,7 +123,7 @@ if ($Apply) {
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 15) `
         -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal `
-        -Settings $settings -Description 'Send the S.M.A.R.T. data of the disks to Scrutiny on the-grid (tools/scrutiny-windows, PLAN-SAURON.md).' `
+        -Settings $settings -Description 'Send the S.M.A.R.T. data of the disks to Scrutiny on the-grid (tools/scrutiny-windows, PLANS/PLAN-SAURON.md).' `
         -Force | Out-Null
     $info = Get-ScheduledTaskInfo -TaskName $TaskName
     Write-Host "         Registered. Next run: $($info.NextRunTime)"

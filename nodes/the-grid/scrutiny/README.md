@@ -1,7 +1,7 @@
 # Scrutiny (the-grid): disk health of the homelab
 
 Scrutiny keeps the S.M.A.R.T. history of each disk and compares it with the failure rates of
-Backblaze. It is the "disks" part of Sauron (`PLAN-SAURON.md`). Beszel watches the hosts and
+Backblaze. It is the "disks" part of Sauron (`PLANS/PLAN-SAURON.md`). Beszel watches the hosts and
 Uptime Kuma watches the services.
 
 | Item | Value |

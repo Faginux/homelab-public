@@ -9,7 +9,7 @@
 #  05:40 (read-only SFTP pull, checked with SHA-256), see
 #  tools/the-grid-backup-pull/README.md. We removed dvb-remote-scope (copy on the scope,
 #  Saturday 05:00). The Pi corrupted the writes because of undervoltage
-#  (PROBLEMI-E-SOLUZIONI.md §11.5, PIANO-DECLASSAMENTO-scope.md A.6).
+#  (PROBLEMI-E-SOLUZIONI.md §11.5, PLANS/PIANO-DECLASSAMENTO-scope.md A.6).
 #
 #  PREFIX OF THE ARCHIVES: "the-grid-volumes-". It must stay different from
 #  "arcade-volumes-" of ARCADE. BACKUP_PRUNING_PREFIX is also the filter
@@ -61,9 +61,9 @@ services:
       # dvb the-grid", and since 2026-10-02 also in offline copies outside the vault
       # (backup/README.md). Without it, nobody can read the archives -- also the local
       # ones. Mutually exclusive with GPG_*/AGE_PASSPHRASE.
-      # See PIANO-KOMODO-SECRETS-GATE.md §1.0.
+      # See PLANS/PIANO-KOMODO-SECRETS-GATE.md §1.0.
       AGE_PUBLIC_KEYS: "age1khzlxt53uvcdfhyj0zka0w3k25ns9pnqlxyn2lnq6ktyrd4ln5usjfflfy"
-      # From a file (since 2026-09-23, PIANO-KOMODO-SECRETS-GATE.md Phase 1): the shoutrrr
+      # From a file (since 2026-09-23, PLANS/PIANO-KOMODO-SECRETS-GATE.md Phase 1): the shoutrrr
       # URL has the token of the Telegram bot. dvb supports _FILE on each
       # variable but does NOT remove spaces. A final newline would end in the URL.
       NOTIFICATION_URLS_FILE: /run/secrets/dvb_notification_urls

@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Install Ollama as a Windows service: NSSM, NT AUTHORITY\LocalService, 127.0.0.1 only.
-    Step M2 of PLAN-LOCAL-LLM.md.
+    Step M2 of PLANS/PLAN-LOCAL-LLM.md.
 
 .DESCRIPTION
     Dry run by default: the script checks the input files and the system, and shows each
@@ -95,7 +95,7 @@ $FirewallGroup   = 'localllm'
 # Relative to $InstallDir. Ollama starts llama-server.exe as its model runner.
 $ProgramFiles = @('ollama.exe', 'lib\ollama\llama-server.exe', 'lib\ollama\llama-quantize.exe')
 
-# No secret here, by design (PLAN-LOCAL-LLM.md, section 3).
+# No secret here, by design (PLANS/PLAN-LOCAL-LLM.md, section 3).
 $ServiceEnvironment = @(
     "OLLAMA_HOST=127.0.0.1:$Port"
     "OLLAMA_MODELS=$(Join-Path $DataRoot 'models')"
@@ -302,7 +302,7 @@ try {
     }
     "DONE  2. Program files. ollama.exe SHA256 $((Get-FileHash -LiteralPath $OllamaExe -Algorithm SHA256).Hash)"
 
-    # Step 3: NSSM copy that only an administrator can change (PLAN-LOCAL-LLM.md, decision D4).
+    # Step 3: NSSM copy that only an administrator can change (PLANS/PLAN-LOCAL-LLM.md, decision D4).
     if (-not $reuseNssm) {
         $nssmDirExisted = Test-Path -LiteralPath $NssmDir
         $undo.Add([pscustomobject]@{

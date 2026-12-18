@@ -1,7 +1,7 @@
 # =============================================================================
 #  Stack: KOMODO-PERIPHERY  --  ARCADE
 #  Komodo agent (ghcr.io/moghtech/komodo-periphery, GPL-3.0). It shows
-#  ARCADE in Komodo as the Server "arcade" (PIANO-KOMODO-SECRETS-GATE.md,
+#  ARCADE in Komodo as the Server "arcade" (PLANS/PIANO-KOMODO-SECRETS-GATE.md,
 #  Phase 2b step 1). Core runs on the-grid.
 #
 #  A container, not a native binary: release v2.3.3 has no Periphery for
@@ -11,7 +11,7 @@
 #  With core_address set, server_enabled is false: no listening port and no
 #  published port.
 #
-#  Step 2 (PIANO §2b.3, since 2026-10-02): the container mounts the repo READ ONLY.
+#  Step 2 (PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3, since 2026-10-02): the container mounts the repo READ ONLY.
 #  It uses the same path that the Docker Desktop daemon uses for the disk S:
 #  (/run/desktop/mnt/host/s/...). Thus a `./` that compose resolves in here is
 #  also a valid path for the daemon (Trappola 1 of CLAUDE.md). The absolute

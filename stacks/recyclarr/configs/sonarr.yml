@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/config-schema.json
-# Recyclarr instance file for Sonarr (PLAN-RECYCLARR.md, D7).
+# Recyclarr instance file for Sonarr (PLANS/PLAN-RECYCLARR.md, D7).
 # New-RecyclarrConfig.ps1 v1.1 wrote the custom_formats block from these sources:
 #   mapping  cf-mapping.csv, SHA-256 ee77cd149fd417ef
 #   scores   the score matrix of the baseline 2026-11-21_033933

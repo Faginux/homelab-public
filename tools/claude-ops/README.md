@@ -2,7 +2,7 @@
 
 `Invoke-ClaudeOps.ps1` is the one path for updates of Komodo stacks by the weekly task
 `Docker e Container Update (V4)`. The skill `claude-ops` (`~/.claude/skills/claude-ops/SKILL.md`)
-tells Claude how to use it. The plan and the approval are in `PLAN-CLAUDE-OPS.md`. The exception
+tells Claude how to use it. The plan and the approval are in `PLANS/PLAN-CLAUDE-OPS.md`. The exception
 to the Regola numero uno (rule number one) is in `CLAUDE.md`.
 
 ## Actions

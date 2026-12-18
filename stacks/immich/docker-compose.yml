@@ -29,14 +29,14 @@ services:
     image: ghcr.io/immich-app/immich-server:v3.4.3
     container_name: immich-server
     restart: unless-stopped
-    # Phase 1 (2026-10-14, PIANO-KOMODO-SECRETS-GATE.md §2b.3 B): no
+    # Phase 1 (2026-10-14, PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3 B): no
     # env_file. With env_file, `compose config` (and so the deployed_config of
     # Komodo) would contain all the .env, with the password. The variables are
     # the ones that the container got from the .env. DB_PASSWORD is not there
     # (now a file). The variables that only compose uses are not there either
     # (COMPOSE_PROJECT_NAME, IMMICH_LIBRARY). Since 2026-10-26 the version is in
     # the `image:` lines (v3.4.2), not in IMMICH_VERSION. The release-check job
-    # reads the pins from the compose (PIANO-RELEASE-CHECK.md, R2-a).
+    # reads the pins from the compose (PLANS/PIANO-RELEASE-CHECK.md, R2-a).
     environment:
       TZ: ${TZ}
       DB_HOSTNAME: ${DB_HOSTNAME}
@@ -98,7 +98,7 @@ services:
       TZ: ${TZ}
       MACHINE_LEARNING_DEVICE_TYPE: cuda
       # Unload the models after 60 s with no request (default 300 s). Then the
-      # worker stops and the GPU gets the VRAM back (PLAN-LOCAL-LLM.md, M1b-A).
+      # worker stops and the GPU gets the VRAM back (PLANS/PLAN-LOCAL-LLM.md, M1b-A).
       MACHINE_LEARNING_MODEL_TTL: 60
     volumes:
       - immich-model-cache:/cache

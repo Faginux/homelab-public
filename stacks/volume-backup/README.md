@@ -13,7 +13,7 @@ The two containers have identical sources. Every offsite copy already contains t
 `Docker yml` directory, and so all the composes.
 
 A third container, `dvb-remote-scope`, copied the same data to the scope on Sunday at 05:00. It was
-removed on 2026-10-11 (decision D7 in `PIANO-DECLASSAMENTO-scope.md`). The SSD of the scope had
+removed on 2026-10-11 (decision D7 in `PLANS/PIANO-DECLASSAMENTO-scope.md`). The SSD of the scope had
 corrupted archives. Today the scope is an experimental node.
 
 ## What is inside the archive

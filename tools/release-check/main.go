@@ -1,6 +1,6 @@
 // release-check: reads the pinned images in the compose files of the repo, asks the
 // registries for newer versions and writes to Telegram when something changes.
-// It never pulls and never deploys. Plan: PIANO-RELEASE-CHECK.md. Use and install: README.md.
+// It never pulls and never deploys. Plan: PLANS/PIANO-RELEASE-CHECK.md. Use and install: README.md.
 package main
 
 import (
