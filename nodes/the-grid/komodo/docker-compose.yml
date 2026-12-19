@@ -28,7 +28,10 @@
 
 services:
   mongo:
-    image: mongo:8.0.40
+    # 2026-12-19: 8.0.40 -> 9.0.9 (major; release notes, upgrade guide and compatibility notes read).
+    # The upgrade path 8.0 -> 9.0 is allowed. featureCompatibilityVersion stays at 8.0 for a burn-in:
+    # do NOT run setFeatureCompatibilityVersion 9.0 yet. With FCV 8.0, the rollback is the pin 8.0.40.
+    image: mongo:9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     container_name: komodo-mongo
     restart: unless-stopped
     # WiredTiger cache limited as in the official compose file: the DB of Komodo is
@@ -51,7 +54,9 @@ services:
 
   core:
     # 2026-10-29: 2.3.3 -> 2.3.4 (notes read: one dependency bump, the eMudhra root).
-    image: ghcr.io/moghtech/komodo-core:2.3.4
+    # 2026-12-19: 2.3.4 -> 2.4.0 (notes read: the first start encrypts the database;
+    # a downgrade needs a database backup from before the upgrade). The tag has a digest now.
+    image: ghcr.io/moghtech/komodo-core:2.4.0@sha256:696ccc8a657c7ebb1020ef3adfd4c02e360f11bd9f58867b01adc36c6bd871aa
     container_name: komodo-core
     restart: unless-stopped
     # Required by v2 (release notes v2.0.0): it avoids zombie processes.

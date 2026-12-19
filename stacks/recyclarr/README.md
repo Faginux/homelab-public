@@ -54,6 +54,12 @@ Since 2026-11-22 (step R8 of the plan): the two containers run, and the Stack `r
 Komodo. The built-in cron of the image starts `recyclarr sync` every day at 09:43
 (`CRON_SCHEDULE`, `TZ=Europe/Rome`). The two syncs take about 18 s.
 
+Since 2026-12-19 the stack uses Recyclarr 9.2.0. The image runs a server. `CRON_SCHEDULE` is not
+read any more: the schedule is `server.schedule.cron: 43 9 * * *` in `settings.yml`. The server
+needs an API key (32 characters or more): the file `S:\docker-appdata\recyclarr\api-key`, read
+through `RECYCLARR_API_KEY_FILE`. To run a command by hand, use `docker exec recyclarr recyclarr
+sync` (a `compose run` does not start the CLI any more).
+
 Each `docker compose` command that starts or stops a container is a state transition. The
 Regola numero uno (rule number one) of `CLAUDE.md` applies. A Komodo Deploy is also a state
 transition.

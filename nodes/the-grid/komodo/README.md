@@ -69,9 +69,9 @@ the menu item. Copy the key. The key starts with `O-`.
 ### 4. Periphery
 
 ```bash
-# binary of release v2.3.3, checked with the digest that GitHub publishes
-curl -fsSL -o /tmp/periphery https://github.com/moghtech/komodo/releases/download/v2.3.3/periphery-x86_64
-echo "40b78f377626799afad8331246a501f077d4ebcfb6d9096894cf55b64f6dcf13  /tmp/periphery" | sha256sum -c -
+# binary of release v2.4.0, checked with the digest that GitHub publishes
+curl -fsSL -o /tmp/periphery https://github.com/moghtech/komodo/releases/download/v2.4.0/periphery-x86_64
+echo "ff36cbf8310cdb2497c57189eaa445b3830a0a82580881c41d74b037a4baf369  /tmp/periphery" | sha256sum -c -
 sudo install -m 755 -o root -g root /tmp/periphery /usr/local/bin/periphery && rm /tmp/periphery
 
 # unit + file of the onboarding key (root, 600)

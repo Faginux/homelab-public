@@ -26,7 +26,9 @@ services:
   # transcode, which runs in this container (ffmpeg).
   # ============================================================
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.3
+    # 2026-12-19: v3.4.3 -> v4.0.0 (major; notes and migration guide read). The Postgres
+    # image stays: v4 accepts Postgres >= 14 and VectorChord >= 0.3 < 2. The tag has a digest now.
+    image: ghcr.io/immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
     container_name: immich-server
     restart: unless-stopped
     # Phase 1 (2026-10-14, PLANS/PIANO-KOMODO-SECRETS-GATE.md §2b.3 B): no
@@ -90,7 +92,8 @@ services:
   # Model cache in a named volume (~1GB, downloaded at the first start)
   # ============================================================
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda
+    # 2026-12-19: v3.4.3 -> v4.0.0 (same release as the server). The v2 models are the default now.
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-cuda@sha256:32c589803e46cfbc8bab0994e4974a6d3266e79abf65c4ae7394d5efd58128d8
     container_name: immich-machine-learning
     restart: unless-stopped
     # Phase 1: from the .env, the ML used only TZ.

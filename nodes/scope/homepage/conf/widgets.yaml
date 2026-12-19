@@ -27,7 +27,7 @@
 # that path gives the usage of the disk. "Tctl" is the CPU sensor.
 - glances:
     url: http://198.51.100.20:61208
-    version: 4
+    version: 5
     label: the-grid
     cpu: true
     mem: true

@@ -57,7 +57,11 @@ services:
         target: /data
 
   db:
-    image: docker.io/library/postgres:16
+    # 2026-12-19: 16 -> 18.7 (major, by dump and restore). The image 18 keeps its data in
+    # /var/lib/postgresql/18/docker (PGDATA) and declares the VOLUME /var/lib/postgresql, so the bind
+    # target is /var/lib/postgresql, not /var/lib/postgresql/data (read from the image config).
+    # Rollback: stop db, put the folder db-pg16-20261219 back as db, pin postgres:16.
+    image: docker.io/library/postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     container_name: paperless-db
     restart: unless-stopped
     labels:
@@ -78,7 +82,7 @@ services:
     volumes:
       - type: bind
         source: /srv/docker/paperless/db
-        target: /var/lib/postgresql/data
+        target: /var/lib/postgresql
 
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8

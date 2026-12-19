@@ -38,18 +38,22 @@ name: recyclarr
 
 services:
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:8.8.1
+    # 2026-12-19: 8.8.1 -> 9.2.0 (major; release notes and the v9.0 upgrade guide read). The image
+    # now runs a server, not a cron job. The schedule moved to settings.yml (server.schedule.cron).
+    # The server needs an API key of 32 characters or more and does not start without it.
+    image: ghcr.io/recyclarr/recyclarr:9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
     container_name: recyclarr
     restart: unless-stopped
     # O10: the default user of the image (it does not run as root), as cleanuparr
     user: "1000:1000"
     environment:
       - TZ=Europe/Rome
-      # D9 (Faginux, R8): 09:43 every day. 18 s for the two syncs (R7). At this minute no other
-      # job starts on the three hosts (CALENDARIO-OPERAZIONI.md)
-      - CRON_SCHEDULE=43 9 * * *
+      # The API key comes from a file outside the repo (D6: no secret in the environment).
+      # Port 7982 stays unpublished: only `docker exec recyclarr recyclarr ...` uses the API.
+      - RECYCLARR_API_KEY_FILE=/run/secrets/recyclarr_api_key
     volumes:
       - S:/docker-appdata/recyclarr/config:/config
+      - S:/docker-appdata/recyclarr/api-key:/run/secrets/recyclarr_api_key:ro
       # D7, O9: read-only, inside the bind above
       - S:/github/homelab/stacks/recyclarr/configs:/config/configs:ro
 

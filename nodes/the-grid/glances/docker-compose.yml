@@ -28,12 +28,15 @@
 
 services:
   glances:
-    image: nicolargo/glances:4.5.10-full@sha256:f609e7e0516cf963db8bd45a3c701145b97ed9babb75f9c8412fdea3a83c757f
+    # 2026-12-19: 4.5.10 -> 5.0.0 (major; release notes read). Test on loopback with the same options:
+    # the API /api/5 answers for cpu, mem, fs, sensors and uptime. Glances 5 binds to 127.0.0.1 by
+    # default, so "-B 0.0.0.0" is needed here (the port is published on the Tailscale IP only).
+    image: nicolargo/glances:5.0.0-full@sha256:c9f4b50550c1a2ae439273be4c46e5609fd9393a1402e3ecb30cf7240c12eca0
     container_name: glances
     restart: unless-stopped
     environment:
       - TZ=Europe/Rome
-      - GLANCES_OPT=-w --disable-webui -t 5 --disable-plugin containers,processlist,programlist,vms,connections,ports,wifi,smart,raid,irq,folders,amps,cloud,gpu
+      - GLANCES_OPT=-w -B 0.0.0.0 --disable-webui -t 5 --disable-plugin containers,processlist,programlist,vms,connections,ports,wifi,smart,raid,irq,folders,amps,cloud,gpu
     ports:
       - "198.51.100.20:61208:61208"
     labels:
