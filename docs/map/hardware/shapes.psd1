@@ -12,7 +12,7 @@
 @{
     Shapes = @{
         'ont'          = @{ Width = 170;  Height = 106; Anchor = @{ Lan = 92, 97; Fibre = 138, 97 } }
-        'router'       = @{ Width = 380;  Height = 162; Anchor = @{ Wan = 198, 127; Lan = 234, 127 } }
+        'router'       = @{ Width = 380;  Height = 162; Anchor = @{ Wan = 198, 127; Lan = 234, 127; Lan1 = 94, 127 } }
         'switch'       = @{ Width = 320;  Height = 62;  Anchor = @{ In = 160, 0; Port1 = 75, 51; Port2 = 123, 51; Port3 = 171, 51; Port4 = 219, 51; Port5 = 267, 51 } }
         'tower'        = @{ Width = 300;  Height = 310; Anchor = @{ Eth = 150, 0 } }
         'the-grid'          = @{ Width = 260;  Height = 116; Anchor = @{ Eth = 57, 24 } }

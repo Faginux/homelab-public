@@ -22,16 +22,18 @@
 #   only, the public IP of the home. tailnet = DNS only, a Tailscale IP. With no Dns:
 #   public-crowdsec expects proxied, dns-only and direct expect tailnet.
 # - Uplink (Hosts and Nodes): the connection of the item, an Id of Hosts or Nodes
-#   (the switch, the router, 'wifi'). On the page Hosts it is a cable from the
-#   Uplink to the item, with the text UplinkLabel. The devices of a node with
-#   Kind = 'wireless' go in the box of that node, with no line. Data from Faginux,
-#   2026-10-20.
+#   (the switch, the router, 'wifi'). On the network diagram and on the poster it is
+#   a cable or a Wi-Fi link. UplinkLabel names the port. Data from Faginux, 2026-10-20.
 # - Routes.AcceptedRisk: write the reason and the date to change the dns-only
 #   warning of the test into information. Only Faginux sets it.
 # - Detail (Hosts and Nodes): the second line of the item on the wiring view of the poster.
 # - Picture (Hosts): the name of a drawing in docs/map/hardware (shapes.psd1). Each
 #   host with Uplink = 'switch' needs one. The order of these hosts is the order of
-#   the ports of the switch (Faginux, 2026-12-12).
+#   the ports of the switch (Faginux, 2026-12-12). A wired host on the router has
+#   Uplink = 'router' and UplinkPort, a name of the Ports of the router.
+# - Ports (router), PortCount (switch, a host with more than one port) and LinkSpeed
+#   (speed of the cable to the Uplink: 2.5G or 1G): tools/homelab-map/New-HomelabDiagram.ps1
+#   draws the ports and the cables from them. Data from Faginux, 2026-12-21.
 # - Tagline and Hardware (server hosts): the text of the host card on the poster
 #   (tools/homelab-map/Export-HomelabPoster.ps1). Read on 2026-10-26 with lscpu,
 #   free, lsblk (the-grid, scope) and Get-CimInstance, Get-PhysicalDisk (ARCADE).
@@ -52,7 +54,7 @@
     Hosts = @(
         @{
             Id = 'arcade'; Name = 'ARCADE'; Kind = 'server'; Os = 'Windows 11 Pro'
-            Lan = '192.0.2.10'; Tailnet = '198.51.100.10'; Docker = $true; Ssh = @(); Uplink = 'switch'
+            Lan = '192.0.2.10'; Tailnet = '198.51.100.10'; Docker = $true; Ssh = @(); Uplink = 'switch'; LinkSpeed = '2.5G'
             Picture = 'tower'; Detail = 'Lian Li O11 Dynamic XL · MSI MEG X570 Unify'
             Icon = 'windows11'
             Role = 'Docker Desktop, GPU jobs (Tdarr, Immich ML), bare-metal Plex and *arr apps'
@@ -81,7 +83,7 @@
         }
         @{
             Id = 'the-grid'; Name = 'the-grid'; Kind = 'server'; Os = 'Debian 13'
-            Lan = '192.0.2.20'; Tailnet = '198.51.100.20'; Docker = $true; Ssh = @('the-grid', 'the-grid-ts'); Uplink = 'switch'
+            Lan = '192.0.2.20'; Tailnet = '198.51.100.20'; Docker = $true; Ssh = @('the-grid', 'the-grid-ts'); Uplink = 'switch'; LinkSpeed = '2.5G'; PortCount = 2
             Picture = 'the-grid'; Detail = 'GMKtec NucBox G11'
             Icon = 'debian'
             Role = 'Public edge (Caddy + CrowdSec) and most services'
@@ -93,7 +95,7 @@
         }
         @{
             Id = 'scope'; Name = 'scope'; Kind = 'server'; Os = 'Debian 13 (aarch64)'
-            Lan = '192.0.2.30'; Tailnet = '198.51.100.30'; Docker = $true; Ssh = @('scope', 'scope-ts'); Uplink = 'switch'
+            Lan = '192.0.2.30'; Tailnet = '198.51.100.30'; Docker = $true; Ssh = @('scope', 'scope-ts'); Uplink = 'switch'; LinkSpeed = '1G'
             Picture = 'argon'; Detail = 'Argon ONE M.2 case'
             Icon = 'raspberrypi'
             Role = 'Beszel hub, Homepage, komodo-watchdog (experimental node)'
@@ -106,6 +108,7 @@
         @{
             Id = 'router'; Name = 'Asus GT-AX6000'; Kind = 'network'; Os = 'Asuswrt-Merlin'
             Lan = '192.0.2.1'; Docker = $false
+            Ports = @('WAN', '2.5G', 'LAN 1', 'LAN 2', 'LAN 3', 'LAN 4')
             Icon = 'asus-router'; Picture = 'router'
             Role = 'Gateway, PPPoE, DNS (NextDNS), port forward 443 to the-grid'
             Detail = 'Asuswrt-Merlin 3006.102.9 · gateway'
@@ -116,17 +119,17 @@
             Detail = 'ONT · fibre to Ethernet'; Picture = 'ont'
         }
         @{
-            Id = 'switch'; Name = 'QNAP QSW-1105-5T'; Kind = 'network'; Docker = $false; Uplink = 'router'; UplinkLabel = '2.5G port'; Detail = 'Switch · 5 x 2.5 GbE'
+            Id = 'switch'; Name = 'QNAP QSW-1105-5T'; Kind = 'network'; Docker = $false; Uplink = 'router'; UplinkLabel = '2.5G port'; LinkSpeed = '2.5G'; PortCount = 5; Detail = 'Switch · 5 x 2.5 GbE'
             Icon = 'qnap'; Picture = 'switch'
-            Role = 'Unmanaged switch, 5 ports 2.5GbE, on the 2.5G port of the router. Ports: ARCADE, the-grid, scope, Shield TV Pro, PlayStation 4 Pro.'
+            Role = 'Unmanaged switch, 5 ports 2.5GbE, on the 2.5G port of the router. Ports: the uplink to the router, ARCADE, the-grid, scope, Shield TV Pro.'
         }
         @{
-            Id = 'shield-tv'; Name = 'NVIDIA Shield TV Pro'; Kind = 'client'; Docker = $false; Uplink = 'switch'
+            Id = 'shield-tv'; Name = 'NVIDIA Shield TV Pro'; Kind = 'client'; Docker = $false; Uplink = 'switch'; LinkSpeed = '1G'
             Icon = 'nvidia'; Picture = 'shield'; Detail = 'TV player'
             Role = 'TV player'
         }
         @{
-            Id = 'ps4-pro'; Name = 'PlayStation 4 Pro'; Kind = 'client'; Docker = $false; Uplink = 'switch'
+            Id = 'ps4-pro'; Name = 'PlayStation 4 Pro'; Kind = 'client'; Docker = $false; Uplink = 'router'; UplinkPort = 'LAN 1'; UplinkLabel = 'LAN 1'; LinkSpeed = '1G'
             Icon = 'playstation'; Picture = 'ps4'; Detail = 'Game console'
             Role = 'Game console'
         }
@@ -390,7 +393,7 @@
         @{ Id = 'caddy-crowdsec';      View = 'Edge'; From = 'caddy';      To = 'crowdsec';   Label = 'bouncer' }
         @{ Id = 'internet-isp';        View = 'Hosts'; From = 'internet'; To = 'isp';        Label = 'fibre FTTH' }
         @{ Id = 'isp-ont';             View = 'Hosts'; From = 'isp';      To = 'ont';        Label = '2.5 Gbit/s' }
-        @{ Id = 'ont-router';          View = 'Hosts'; From = 'ont';      To = 'router';     Label = 'WAN' }
+        @{ Id = 'ont-router';          View = 'Hosts'; From = 'ont';      To = 'router';     Label = 'WAN'; Speed = '2.5G' }
 
         # Page Media: the media pipeline. Flow approved by Faginux on 2026-10-20 (read
         # KOMETA-CONFIG.md). Kind: data (files and requests), control (a script or a task
@@ -424,7 +427,6 @@
         @{ Id = 'plex-yamtrack';     View = 'Media'; Kind = 'data';    From = 'plex';         To = 'yamtrack';      Label = 'webhook: watched' }
     )
 
-    # The page Hosts has no Layout block: the script makes a tree from the Uplink keys.
     # Place of the items in each view. Columns go from left to right. At is the
     # vertical place (0 = top, 1 = bottom): the values keep the lines from going
     # through other nodes. The script puts the routed services of each lane host

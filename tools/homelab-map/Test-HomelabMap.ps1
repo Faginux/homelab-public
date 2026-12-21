@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 <#
-  Test-HomelabMap.ps1  -  v1.2  (2026-10-26)
+  Test-HomelabMap.ps1  -  v1.3  (2026-12-21)
   Compares the inventory of the map (docs/map/inventory.psd1) with the real
   homelab and with the drawing. Run it on ARCADE: it needs the LAN, the
   tailnet and the SSH aliases the-grid and scope.
@@ -21,6 +21,8 @@
     POSTER    docs/map/homelab-poster.svg and docs/map/homelab-v4.svg were made
               from the inventory as it is now (the SHA-256 in each file, v1.2),
               and each backup job of the inventory is in CALENDARIO-OPERAZIONI.md
+    DIAGRAM   docs/map/network.homelab.json has the nodes and the links of the
+              inventory (v1.3). Positions are not checked.
 
   Output: one object for each finding, with Check, Severity, Item and Detail.
     ERROR  the script could not read a source
@@ -46,8 +48,9 @@ param(
     [string]$PosterPath           = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-poster.svg'),
     [string]$V4Path               = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-v4.svg'),
     [string]$CalendarPath         = (Join-Path $PSScriptRoot '..\..\CALENDARIO-OPERAZIONI.md'),
+    [string]$DiagramPath          = (Join-Path $PSScriptRoot '..\..\docs\map\network.homelab.json'),
 
-    [ValidateSet('Caddy', 'Exposure', 'Dns', 'Runtime', 'Port', 'Homepage', 'Drawing', 'Poster')]
+    [ValidateSet('Caddy', 'Exposure', 'Dns', 'Runtime', 'Port', 'Homepage', 'Drawing', 'Poster', 'Diagram')]
     [string[]]$Skip = @()
 )
 
@@ -317,7 +320,7 @@ if ('Drawing' -notin $Skip) {
     else {
         try {
             $cells = @(Get-HomelabDrawioCell -Path $DrawingPath)
-            foreach ($view in @('Edge', 'Hosts', 'Media')) {
+            foreach ($view in @('Edge', 'Media')) {
                 $viewItems = @(Get-HomelabViewItem -Inventory $inventory -View $view)
                 $expected  = @($viewItems | ForEach-Object { $_.MapId })
                 $pageCells = @($cells | Where-Object { $_.Page -eq $view })
@@ -391,6 +394,35 @@ if ('Poster' -notin $Skip) {
                     Add-Finding POSTER WARN "backup:$($backup.Id)" "'$($backup.CalendarKey)' is not in CALENDARIO-OPERAZIONI.md. Update the inventory (Backups) or the calendar"
                 }
             }
+        }
+    }
+}
+
+# --- DIAGRAM: the file of the network diagram agrees with the inventory ---
+if ('Diagram' -notin $Skip) {
+    if (-not (Test-Path -LiteralPath $DiagramPath)) {
+        Add-Finding DIAGRAM WARN (Split-Path $DiagramPath -Leaf) 'no file. Run New-HomelabDiagram.ps1'
+    }
+    else {
+        try {
+            Import-Module (Join-Path $PSScriptRoot 'HomelabDiagram.psm1') -Force
+            $icons    = Join-Path (Split-Path $InventoryPath) 'icons'
+            $expected = Get-HomelabDiagramFact -Project (Get-HomelabDiagramProject -Inventory $inventory -IconDirectory $icons)
+            $found    = Get-HomelabDiagramFact -Project (Get-Content -LiteralPath $DiagramPath -Raw | ConvertFrom-Json -AsHashtable -Depth 50)
+            foreach ($key in @($expected.Keys) + @($found.Keys) | Sort-Object -Unique) {
+                if (-not $found.ContainsKey($key)) {
+                    Add-Finding DIAGRAM WARN $key 'not in the file. Run New-HomelabDiagram.ps1'
+                }
+                elseif (-not $expected.ContainsKey($key)) {
+                    Add-Finding DIAGRAM WARN $key 'in the file, not in the inventory. Run New-HomelabDiagram.ps1'
+                }
+                elseif ($expected[$key] -ne $found[$key]) {
+                    Add-Finding DIAGRAM WARN $key "file '$($found[$key])', inventory '$($expected[$key])'. Run New-HomelabDiagram.ps1"
+                }
+            }
+        }
+        catch {
+            Add-Finding DIAGRAM ERROR $DiagramPath "cannot compare the diagram: $($_.Exception.Message)"
         }
     }
 }

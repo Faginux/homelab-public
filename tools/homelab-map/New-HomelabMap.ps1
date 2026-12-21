@@ -1,13 +1,14 @@
 #Requires -Version 7.0
 <#
-  New-HomelabMap.ps1  -  v1.2  (2026-10-21)
+  New-HomelabMap.ps1  -  v1.3  (2026-12-21)
   Makes the pages of docs/map/homelab-map.drawio from the inventory
   (docs/map/inventory.psd1):
     Edge   the paths of a request from a client to a service, through
            Cloudflare, the router, Tailscale and Caddy
-    Hosts  the network as a tree (internet, router, switch, Wi-Fi) and all
-           the services of each host
     Media  the media pipeline, from a request to the film in Plex
+
+  The network and the services of each host are not pages of this drawing.
+  New-HomelabDiagram.ps1 makes that diagram.
 
   A page that is not in the drawing: the script makes the full page.
   A page that is in the drawing: the script only adds the items that are
@@ -40,8 +41,8 @@ param(
     [string]$OutputPath    = (Join-Path $PSScriptRoot '..\..\docs\map\homelab-map.drawio'),
     [string]$IconDirectory = (Join-Path $PSScriptRoot '..\..\docs\map\icons'),
 
-    [ValidateSet('Edge', 'Hosts', 'Media')]
-    [string[]]$View = @('Edge', 'Hosts', 'Media'),
+    [ValidateSet('Edge', 'Media')]
+    [string[]]$View = @('Edge', 'Media'),
 
     # Layout of draw.io for the page Media (a preset name or a JSON array, read
     # "draw.io --help"). An empty value keeps the simple layout of the script.
@@ -56,11 +57,11 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'HomelabMap.psm1') -Force
 
 if ($Force -and -not $PSBoundParameters.ContainsKey('View')) {
-    throw '-Force needs -View: name the pages to make again (for example -View Hosts). The other pages keep the changes by hand.'
+    throw '-Force needs -View: name the pages to make again (for example -View Media). The other pages keep the changes by hand.'
 }
 
 # The order of the pages in the file.
-$PageOrder = @('Edge', 'Hosts', 'Media')
+$PageOrder = @('Edge', 'Media')
 
 # Theme of the map (synthwave). The colours are in HomelabMap.psm1, so that the
 # drawing and the poster (Export-HomelabPoster.ps1) use the same values. To
@@ -76,11 +77,6 @@ $RouteLook = [ordered]@{
 }
 $LinkStyle = "endArrow=block;endFill=1;html=1;rounded=0;strokeWidth=1.5;strokeColor=$($Theme.Secondary);" +
     "fontSize=10;fontColor=$($Theme.Text);labelBackgroundColor=$($Theme.Background);"
-
-# Cables of the page Hosts: from the bottom of the parent to the top of the
-# child, with right angles. A tree drawn like this has no crossing lines.
-$TreeStyle = "edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=$($Theme.Primary);" +
-    "fontSize=10;fontColor=$($Theme.Text);labelBackgroundColor=$($Theme.Background);exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;"
 
 # Lines of the page Media, one look for each Kind of link. The legend uses the same values.
 $MediaEdgeBase = "edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=10;fontColor=$($Theme.Text);labelBackgroundColor=$($Theme.Background);"
@@ -107,11 +103,6 @@ $SlotsPerRow      = 4
 $LaneHeader       = 36
 $LanePadding      = 24
 $LaneGap          = 40
-$HostsSlotWidth   = 180
-$HostsSlotHeight  = 140
-$HostsSlotsPerRow = 4
-$WifiSlotsPerRow  = 2
-$HostsNodeWidth   = 170
 
 function Get-InventoryItem {
     [CmdletBinding()]
@@ -130,25 +121,6 @@ function ConvertTo-HtmlText {
     return [System.Net.WebUtility]::HtmlEncode($Text)
 }
 
-function Get-ServiceKindText {
-    <# The kind of a service in a few words, for the tiles of the page Hosts. #>
-    [CmdletBinding()]
-    param([hashtable]$Item)
-
-    switch ($Item.Kind) {
-        'job' { return 'job (run --rm)' }
-        'baremetal' { return 'bare metal' }
-    }
-    $containers = @($Item.Containers | Where-Object { $_ })
-    $stopped    = @($containers | Where-Object { $_.State -eq 'stopped' })
-    if ($containers.Count -gt 0 -and $stopped.Count -eq $containers.Count) {
-        if ($containers.Count -eq 1) { return 'stopped container' }
-        return "stopped ($($containers.Count) containers)"
-    }
-    if ($containers.Count -le 1) { return 'container' }
-    return "$($containers.Count) containers"
-}
-
 function Get-NodeLabel {
     <# The HTML label of a node or a tile: the name in bold, the details below in the muted colour of the theme. #>
     [CmdletBinding()]
@@ -165,13 +137,6 @@ function Get-NodeLabel {
             $hostItem = Get-InventoryItem -Inventory $Inventory -Id $Item.Host
             $lines += $detail -f "on $(ConvertTo-HtmlText $hostItem.Name)"
         }
-        return ($lines -join '<br>')
-    }
-
-    if ($View -eq 'Hosts' -and $isService) {
-        $lines += $detail -f (ConvertTo-HtmlText (Get-ServiceKindText -Item $Item))
-        if ($routes.Count -gt 0) { $lines += $detail -f (ConvertTo-HtmlText $routes[0].Hostname) }
-        elseif ($Item.Endpoint) { $lines += $detail -f (ConvertTo-HtmlText $Item.Endpoint) }
         return ($lines -join '<br>')
     }
 
@@ -402,19 +367,10 @@ function Get-EdgeItemLook {
             $dnsKind  = Get-HomelabRouteDnsKind -Route $route
             $tooltip  = "$($route.Hostname) -> $($route.Backend) ($($route.Exposure), via $($route.Via)$(if ($dnsKind) { ", DNS $dnsKind" }))"
         }
-        'uplink' {
-            $itemId   = $ViewItem.MapId.Substring('uplink:'.Length)
-            $item     = Get-InventoryItem -Inventory $Inventory -Id $itemId
-            $style    = $TreeStyle
-            $label    = ConvertTo-HtmlText $item.UplinkLabel
-            $fromItem = Get-InventoryItem -Inventory $Inventory -Id $ViewItem.From
-            $tooltip  = "$($fromItem.Name) -> $($item.Name)$(if ($item.UplinkLabel) { " ($($item.UplinkLabel))" })"
-        }
         default {
             $linkId  = $ViewItem.MapId.Substring('link:'.Length)
             $link    = $Inventory.Links | Where-Object { $_.Id -eq $linkId } | Select-Object -First 1
             $style   = switch ($View) {
-                'Hosts' { $TreeStyle }
                 'Media' {
                     $kind = if ($link.Kind) { $link.Kind } else { 'data' }
                     $MediaLinkLook[$kind].Style
@@ -496,16 +452,6 @@ function Get-DecorationLook {
             $lines += "$(& $mark $Theme.Secondary '———')  other link (label on the line)"
             $lines += $note -f 'Click a service to open its URL. Hover for details.'
         }
-        'Hosts' {
-            $lines = @(
-                '<b>Hosts</b>'
-                "$(& $mark $Theme.Primary '———')  network cable (the text on the line tells the port)"
-                "$(& $mark $Theme.Group '■')  host box: the host and all its services"
-                "$(& $mark $Theme.Network '■')  Wi-Fi box: the devices on the Wi-Fi of the router"
-                'Under each service: container, N containers, job (run --rm), bare metal or stopped'
-                ($note -f 'Hover for details: stack, containers, route, connection.')
-            )
-        }
         'Media' {
             $lines = @('<b>Media pipeline</b>')
             foreach ($entry in $MediaLinkLook.GetEnumerator()) {
@@ -578,151 +524,6 @@ function Add-EdgePage {
     }
 
     Add-PageDecoration -Context $Context -Page 'Edge' -LegendY ($Top + $totalHeight + 30) -LegendHeight 140
-}
-
-function Get-HostsItemSize {
-    <# Size of an item of the page Hosts: a lane with its tiles, or a node with its label. #>
-    [CmdletBinding()]
-    param([hashtable]$Item, [object[]]$ViewItem, [string[]]$Wireless)
-
-    $entry = $ViewItem | Where-Object { $_.MapId -eq $Item.Id } | Select-Object -First 1
-    if ($entry.Type -eq 'lane') {
-        $perRow = if ($Item.Id -in $Wireless) { $WifiSlotsPerRow } else { $HostsSlotsPerRow }
-        $count  = @($ViewItem | Where-Object { $_.Lane -eq $Item.Id }).Count
-        $rows   = [math]::Max(1, [math]::Ceiling($count / $perRow))
-        return @{ Lane = $true; PerRow = $perRow; Width = 2 * $LanePadding + $perRow * $HostsSlotWidth; Height = $LaneHeader + $LanePadding + $rows * $HostsSlotHeight }
-    }
-    $look = Get-VertexLook -Item $Item -IconDirectory $IconDirectory
-    return @{ Lane = $false; Width = [math]::Max($look.Width, $HostsNodeWidth); Height = $look.Height + 40 }
-}
-
-function Add-HostsBlock {
-    <# Adds a node (X = centre) or a lane with its tiles (X = left side) of the page Hosts. Returns the centre X. #>
-    [CmdletBinding()]
-    param([hashtable]$Context, [hashtable]$Inventory, [object[]]$ViewItem, [hashtable]$CellOfMapId, [hashtable]$Item, [hashtable]$Size, [double]$Left, [double]$Y)
-
-    if (-not $Size.Lane) {
-        $centerX = $Left + $Size.Width / 2
-        $CellOfMapId[$Item.Id] = Add-NodeItem -Context $Context -Inventory $Inventory -MapId $Item.Id -X $centerX -Y $Y -View 'Hosts'
-        return $centerX
-    }
-    $laneId = Add-NodeItem -Context $Context -Inventory $Inventory -MapId $Item.Id -X $Left -Y $Y -Width $Size.Width -Height $Size.Height -Lane -View 'Hosts'
-    $CellOfMapId[$Item.Id] = $laneId
-    $tiles = @($ViewItem | Where-Object { $_.Lane -eq $Item.Id })
-    for ($index = 0; $index -lt $tiles.Count; $index++) {
-        $column  = $index % $Size.PerRow
-        $row     = [math]::Floor($index / $Size.PerRow)
-        $centerX = $LanePadding + $column * $HostsSlotWidth + $HostsSlotWidth / 2
-        $tileY   = $LaneHeader + $LanePadding + $row * $HostsSlotHeight
-        $CellOfMapId[$tiles[$index].MapId] = Add-NodeItem -Context $Context -Inventory $Inventory -MapId $tiles[$index].MapId -Parent $laneId -X $centerX -Y $tileY -View 'Hosts'
-    }
-    return $Left + $Size.Width / 2
-}
-
-function Add-HostsPage {
-    <#
-    Draws the page Hosts as a tree, from the top:
-      row 0  the nodes with a link to the root (the internet)
-      row 1  the root: the network host with no Uplink (the router)
-      row 2  the children of the root: the switch, and the Wi-Fi box at the right
-      row 3  the children of the switch: one box for each server with all its
-             services, and the wired devices
-    The Wi-Fi box is at the right of row 3, so the cables of the switch do not
-    go below it. Items that do not fit this tree go in a row at the bottom.
-    #>
-    [CmdletBinding()]
-    param([hashtable]$Context, [hashtable]$Inventory, [object[]]$ViewItem)
-
-    $cellOfMapId = @{}
-    $inView   = @{}
-    foreach ($entry in $ViewItem) { $inView[$entry.MapId] = $entry }
-    $wireless = @($Inventory.Nodes | Where-Object { $_.Kind -eq 'wireless' } | ForEach-Object { $_.Id })
-    $all      = @($Inventory.Hosts) + @($Inventory.Nodes)
-    $treeItem = @($all | Where-Object { $inView.ContainsKey($_.Id) -and $inView[$_.Id].Type -in 'node', 'lane' })
-
-    # The root: a network host with no Uplink that is the Uplink of other items (the router).
-    $root = $treeItem | Where-Object { $_.Kind -eq 'network' -and -not $_.Uplink -and ($all.Uplink -contains $_.Id) } | Select-Object -First 1
-    if (-not $root) { throw "Page Hosts: no network host with no Uplink (the router) in the inventory" }
-
-    # Above the root: the chain of Hosts links that ends at the root, for
-    # example internet -> ISP -> ONT -> router. One row for each step, the far end on top.
-    $upperLevels = [System.Collections.Generic.List[object]]::new()
-    $inChain     = @{ $root.Id = $true }
-    $current     = @($root.Id)
-    while ($true) {
-        $ids = @($Inventory.Links | Where-Object { $_.View -eq 'Hosts' -and $_.To -in $current -and -not $inChain.ContainsKey($_.From) } |
-            ForEach-Object { $_.From } | Select-Object -Unique)
-        if ($ids.Count -eq 0) { break }
-        foreach ($id in $ids) { $inChain[$id] = $true }
-        $upperLevels.Insert(0, $ids)
-        $current = $ids
-    }
-    $level1         = @($treeItem | Where-Object { $_.Uplink -eq $root.Id })
-    $level1Wired    = @($level1 | Where-Object { $_.Id -notin $wireless })
-    $level1Wireless = @($level1 | Where-Object { $_.Id -in $wireless })
-
-    $rowRootY = $Top + [math]::Max(1, $upperLevels.Count) * 170
-    $rowL1Y   = $rowRootY + 170
-    $l1Height = 110
-    foreach ($item in $level1) {
-        $l1Height = [math]::Max($l1Height, (Get-HostsItemSize -Item $item -ViewItem $ViewItem -Wireless $wireless).Height)
-    }
-    $rowL2Y = $rowL1Y + $l1Height + 90
-
-    # Row 3 first: the position of each parent is the centre of its children.
-    $x        = 40
-    $centerOf = @{}
-    $bottom   = $rowL2Y
-    foreach ($parent in $level1Wired) {
-        $children = @($treeItem | Where-Object { $_.Uplink -eq $parent.Id })
-        $first = $null; $last = $null
-        foreach ($child in $children) {
-            $size   = Get-HostsItemSize -Item $child -ViewItem $ViewItem -Wireless $wireless
-            $center = Add-HostsBlock -Context $Context -Inventory $Inventory -ViewItem $ViewItem -CellOfMapId $cellOfMapId -Item $child -Size $size -Left $x -Y $rowL2Y
-            if ($null -eq $first) { $first = $center }
-            $last   = $center
-            $x     += $size.Width + 50
-            $bottom = [math]::Max($bottom, $rowL2Y + $size.Height)
-        }
-        if ($null -eq $first) { $first = $x + $HostsNodeWidth / 2; $last = $first; $x += $HostsNodeWidth + 50 }
-        $centerOf[$parent.Id] = ($first + $last) / 2
-    }
-
-    foreach ($parent in $level1Wired) {
-        $size = Get-HostsItemSize -Item $parent -ViewItem $ViewItem -Wireless $wireless
-        [void](Add-HostsBlock -Context $Context -Inventory $Inventory -ViewItem $ViewItem -CellOfMapId $cellOfMapId -Item $parent -Size $size -Left ($centerOf[$parent.Id] - $size.Width / 2) -Y $rowL1Y)
-    }
-    $wirelessX = [math]::Max($x + 30, 40)
-    foreach ($lane in $level1Wireless) {
-        $size = Get-HostsItemSize -Item $lane -ViewItem $ViewItem -Wireless $wireless
-        $centerOf[$lane.Id] = Add-HostsBlock -Context $Context -Inventory $Inventory -ViewItem $ViewItem -CellOfMapId $cellOfMapId -Item $lane -Size $size -Left $wirelessX -Y $rowL1Y
-        $wirelessX += $size.Width + 50
-    }
-
-    # The root above the middle of its children, and the chain of links above the root.
-    $centers    = @($level1 | ForEach-Object { $centerOf[$_.Id] })
-    $rootCenter = if ($centers.Count -gt 0) { (($centers | Measure-Object -Minimum).Minimum + ($centers | Measure-Object -Maximum).Maximum) / 2 } else { 400 }
-    $rootSize   = Get-HostsItemSize -Item $root -ViewItem $ViewItem -Wireless $wireless
-    [void](Add-HostsBlock -Context $Context -Inventory $Inventory -ViewItem $ViewItem -CellOfMapId $cellOfMapId -Item $root -Size $rootSize -Left ($rootCenter - $rootSize.Width / 2) -Y $rowRootY)
-    for ($level = 0; $level -lt $upperLevels.Count; $level++) {
-        $upperIds = @($upperLevels[$level])
-        for ($index = 0; $index -lt $upperIds.Count; $index++) {
-            $item = Get-InventoryItem -Inventory $Inventory -Id $upperIds[$index]
-            if (-not $item -or $cellOfMapId.ContainsKey($item.Id)) { continue }
-            $size = Get-HostsItemSize -Item $item -ViewItem $ViewItem -Wireless $wireless
-            $centerX = $rootCenter + ($index - ($upperIds.Count - 1) / 2) * 220
-            [void](Add-HostsBlock -Context $Context -Inventory $Inventory -ViewItem $ViewItem -CellOfMapId $cellOfMapId -Item $item -Size $size -Left ($centerX - $size.Width / 2) -Y ($Top + $level * 170))
-        }
-    }
-
-    # The rest (items outside the tree) and all the edges.
-    [void](Add-MissingItem -Context $Context -Inventory $Inventory -ViewItem $ViewItem -View 'Hosts')
-
-    $lowest = $bottom
-    foreach ($geometry in $Context.Model.SelectNodes(".//mxCell[@vertex='1' and @parent='1']/mxGeometry")) {
-        $lowest = [math]::Max($lowest, [double]$geometry.GetAttribute('y') + [double]$geometry.GetAttribute('height'))
-    }
-    Add-PageDecoration -Context $Context -Page 'Hosts' -LegendY ($lowest + 40) -LegendHeight 120
 }
 
 function Add-MediaPage {
@@ -1025,7 +826,6 @@ foreach ($pageName in @($PageOrder | Where-Object { $_ -in $View })) {
     if ($fullPage) {
         switch ($pageName) {
             'Edge' { Add-EdgePage -Context $context -Inventory $inventory -ViewItem $viewItem }
-            'Hosts' { Add-HostsPage -Context $context -Inventory $inventory -ViewItem $viewItem }
             'Media' {
                 Add-MediaPage -Context $context -Inventory $inventory -ViewItem $viewItem
                 if ($MediaLayout) {

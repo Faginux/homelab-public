@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1460" height="2258" viewBox="0 0 1460 2258">
-<!-- Made by tools/homelab-map/Export-HomelabPoster.ps1. Do not change by hand. inventory-sha256: 8eebff521355af6354e59b542e722e49cb361d9fde9885882c1fa9ec66aa1856 -->
+<!-- Made by tools/homelab-map/Export-HomelabPoster.ps1. Do not change by hand. inventory-sha256: 2821124f2df22d64c106e046a112891f17bc227d16077bf270858e9967465016 -->
 <title>Homelab poster</title>
 <rect width="100%" height="100%" fill="#0D2633"/>
 <rect x="50" y="46" width="36" height="3" rx="1" fill="#FCD303" stroke="none" stroke-width="1"/>
@@ -43,8 +43,9 @@
 <path d="M 53 120.0 H 55" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
 <rect x="64" y="112" width="8" height="16" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
 <path d="M 67 120.0 H 69" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
-<rect x="84" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
-<path d="M 88 124 V 117 H 91 V 114 H 97 V 117 H 100 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="84" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 88 124 V 117 H 91 V 114 H 97 V 117 H 100 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="87.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
 <rect x="106" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
 <path d="M 110 124 V 117 H 113 V 114 H 119 V 117 H 122 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
 <rect x="128" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
@@ -57,7 +58,7 @@
 <rect x="224" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
 <path d="M 228 124 V 117 H 231 V 114 H 237 V 117 H 240 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
 <circle cx="227.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
-<text x="127" y="156" font-family="Cascadia Mono" font-size="10" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN 1-4 · 1G</text>
+<text x="142" y="156" font-family="Cascadia Mono" font-size="10" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN 1-4 · 1G</text>
 <text x="198" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">WAN</text>
 <text x="234" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">2.5G</text>
 <rect x="268" y="115" width="16" height="9" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
@@ -106,6 +107,29 @@
 <text x="1260" y="299" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#E6F1FF" text-anchor="middle">OnePlus 13 · tailnet</text>
 <rect x="1110" y="320" width="300" height="32" rx="16" fill="#12384A" stroke="#44C412" stroke-width="1"/>
 <text x="1260" y="341" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#E6F1FF" text-anchor="middle">Galaxy Tab S5e</text>
+<g transform="translate(50 412)">
+<path d="M 8 0 H 200 L 192 18 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 8 24 H 200 L 192 56 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 8 62 H 200 L 192 80 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
+<path d="M 10 59 H 194" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linejoin="round" />
+<rect x="14" y="31" width="30" height="18" rx="8" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
+<circle cx="24" cy="40" r="3" fill="#8FB8CC" stroke="none" stroke-width="1.5"/>
+<circle cx="34" cy="40" r="3" fill="#8FB8CC" stroke="none" stroke-width="1.5"/>
+<path d="M 56 35 h 24 v 6 l -4 4 h -16 l -4 -4 Z" fill="#071822" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="90" y="36" width="16" height="8" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
+<path d="M 93 40.0 H 103" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="116" y="33" width="14" height="14" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
+<rect x="140" y="36" width="16" height="8" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
+<path d="M 143 40.0 H 153" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
+<rect x="166" y="31" width="22" height="19" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 170 47 V 38 H 173 V 35 H 181 V 38 H 184 V 47" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="169.5" cy="34.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
+</g>
+<path d="M 454 317 L 454 433 Q 454 443 444 443 L 227 443" fill="none" stroke="#0D2633" stroke-width="8"/>
+<path d="M 454 317 L 454 433 Q 454 443 444 443 L 227 443" fill="none" stroke="#FCD303" stroke-width="3"/>
+<circle cx="227" cy="443" r="3.5" fill="#FCD303"/>
+<text x="150" y="510" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">PlayStation 4 Pro</text>
+<text x="150" y="528" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">Game console</text>
 <g transform="translate(380 460)">
 <path d="M 14 0 H 306 L 320 16 H 0 Z" fill="#12384A" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
 <rect x="0" y="16" width="320" height="46" rx="4" fill="#163F53" stroke="#2B6680" stroke-width="2" />
@@ -236,7 +260,7 @@
 </g>
 <text x="200" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">ARCADE</text>
 <text x="200" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">Lian Li O11 Dynamic XL · MSI MEG X570 Unify</text>
-<g transform="translate(387 854)">
+<g transform="translate(466 854)">
 <rect x="6" y="0" width="248" height="10" rx="4" fill="#12384A" stroke="#2B6680" stroke-width="1.5" />
 <path d="M 14 5 h 7" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
 <path d="M 26 5 h 7" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
@@ -309,9 +333,9 @@
 <rect x="16" y="110" width="28" height="6" rx="2" fill="#12384A" stroke="#2B6680" stroke-width="1.5" />
 <rect x="216" y="110" width="28" height="6" rx="2" fill="#12384A" stroke="#2B6680" stroke-width="1.5" />
 </g>
-<text x="517" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">the-grid</text>
-<text x="517" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">GMKtec NucBox G11</text>
-<g transform="translate(684 858)">
+<text x="596" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">the-grid</text>
+<text x="596" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">GMKtec NucBox G11</text>
+<g transform="translate(842 858)">
 <path d="M 44 0 H 216 L 260 44 H 0 Z" fill="#12384A" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
 <path d="M 92 0 L 70 44 M 168 0 L 190 44 M 130 0 V 44" fill="none" stroke="#2B6680" stroke-width="1" stroke-linejoin="round" />
 <path d="M 38 32 l 13 8" fill="none" stroke="#FCD303" stroke-width="1.5" stroke-linejoin="round" />
@@ -347,9 +371,9 @@
 <path d="M 175 88 v 14 h 34" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linejoin="round" />
 <text x="160" y="104" font-family="Cascadia Mono" font-size="10" font-weight="700" fill="#00E5FF" text-anchor="end">M.2</text>
 </g>
-<text x="814" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">scope</text>
-<text x="814" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">Argon ONE M.2 case</text>
-<g transform="translate(981 904)">
+<text x="972" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">scope</text>
+<text x="972" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">Argon ONE M.2 case</text>
+<g transform="translate(1218 904)">
 <path d="M 8 20 L 184 0 L 192 8 V 58 L 182 66 H 30 L 0 44 V 26 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
 <path d="M 8 26 L 186 10" fill="none" stroke="#44C412" stroke-width="2" stroke-linejoin="round" />
 <path d="M 10 32 H 52" fill="none" stroke="#8FB8CC" stroke-width="2" stroke-linejoin="round" />
@@ -365,43 +389,20 @@
 <circle cx="155.5" cy="33.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
 <rect x="178" y="36" width="10" height="7" rx="1" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
 </g>
-<text x="1077" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">NVIDIA Shield TV Pro</text>
-<text x="1077" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">TV player</text>
-<g transform="translate(1210 890)">
-<path d="M 8 0 H 200 L 192 18 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
-<path d="M 8 24 H 200 L 192 56 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
-<path d="M 8 62 H 200 L 192 80 H 0 Z" fill="#163F53" stroke="#2B6680" stroke-width="2" stroke-linejoin="round" />
-<path d="M 10 59 H 194" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linejoin="round" />
-<rect x="14" y="31" width="30" height="18" rx="8" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
-<circle cx="24" cy="40" r="3" fill="#8FB8CC" stroke="none" stroke-width="1.5"/>
-<circle cx="34" cy="40" r="3" fill="#8FB8CC" stroke="none" stroke-width="1.5"/>
-<path d="M 56 35 h 24 v 6 l -4 4 h -16 l -4 -4 Z" fill="#071822" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
-<rect x="90" y="36" width="16" height="8" rx="1" fill="#071822" stroke="#8FB8CC" stroke-width="1" />
-<path d="M 93 40.0 H 103" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
-<rect x="116" y="33" width="14" height="14" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
-<rect x="140" y="36" width="16" height="8" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
-<path d="M 143 40.0 H 153" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
-<rect x="166" y="31" width="22" height="19" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
-<path d="M 170 47 V 38 H 173 V 35 H 181 V 38 H 184 V 47" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
-<circle cx="169.5" cy="34.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
-</g>
-<text x="1310" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">PlayStation 4 Pro</text>
-<text x="1310" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">Game console</text>
+<text x="1314" y="996" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#E6F1FF" text-anchor="middle">NVIDIA Shield TV Pro</text>
+<text x="1314" y="1014" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" fill="#8FB8CC" text-anchor="middle">TV player</text>
 <path d="M 455 511 L 455 538 Q 455 548 445 548 L 210 548 Q 200 548 200 558 L 200 660" fill="none" stroke="#0D2633" stroke-width="8"/>
 <path d="M 455 511 L 455 538 Q 455 548 445 548 L 210 548 Q 200 548 200 558 L 200 660" fill="none" stroke="#FCD303" stroke-width="3"/>
 <circle cx="200" cy="660" r="3.5" fill="#FCD303"/>
-<path d="M 503 511 L 503 568 Q 503 578 493 578 L 454 578 Q 444 578 444 588 L 444 878" fill="none" stroke="#0D2633" stroke-width="8"/>
-<path d="M 503 511 L 503 568 Q 503 578 493 578 L 454 578 Q 444 578 444 588 L 444 878" fill="none" stroke="#FCD303" stroke-width="3"/>
-<circle cx="444" cy="878" r="3.5" fill="#FCD303"/>
-<path d="M 647 511 L 647 538 Q 647 548 657 548 L 1377 548 Q 1387 548 1387 558 L 1387 921" fill="none" stroke="#0D2633" stroke-width="8"/>
-<path d="M 647 511 L 647 538 Q 647 548 657 548 L 1377 548 Q 1387 548 1387 558 L 1387 921" fill="none" stroke="#FCD303" stroke-width="3"/>
-<circle cx="1387" cy="921" r="3.5" fill="#FCD303"/>
-<path d="M 599 511 L 599 568 Q 599 578 609 578 L 1134 578 Q 1144 578 1144 588 L 1144 934" fill="none" stroke="#0D2633" stroke-width="8"/>
-<path d="M 599 511 L 599 568 Q 599 578 609 578 L 1134 578 Q 1144 578 1144 588 L 1144 934" fill="none" stroke="#FCD303" stroke-width="3"/>
-<circle cx="1144" cy="934" r="3.5" fill="#FCD303"/>
-<path d="M 551 511 L 551 598 Q 551 608 561 608 L 894 608 Q 904 608 904 618 L 904 913" fill="none" stroke="#0D2633" stroke-width="8"/>
-<path d="M 551 511 L 551 598 Q 551 608 561 608 L 894 608 Q 904 608 904 618 L 904 913" fill="none" stroke="#FCD303" stroke-width="3"/>
-<circle cx="904" cy="913" r="3.5" fill="#FCD303"/>
+<path d="M 599 511 L 599 538 Q 599 548 609 548 L 1371 548 Q 1381 548 1381 558 L 1381 934" fill="none" stroke="#0D2633" stroke-width="8"/>
+<path d="M 599 511 L 599 538 Q 599 548 609 548 L 1371 548 Q 1381 548 1381 558 L 1381 934" fill="none" stroke="#FCD303" stroke-width="3"/>
+<circle cx="1381" cy="934" r="3.5" fill="#FCD303"/>
+<path d="M 551 511 L 551 568 Q 551 578 561 578 L 1052 578 Q 1062 578 1062 588 L 1062 913" fill="none" stroke="#0D2633" stroke-width="8"/>
+<path d="M 551 511 L 551 568 Q 551 578 561 578 L 1052 578 Q 1062 578 1062 588 L 1062 913" fill="none" stroke="#FCD303" stroke-width="3"/>
+<circle cx="1062" cy="913" r="3.5" fill="#FCD303"/>
+<path d="M 503 511 L 503 598 Q 503 608 513 608 L 513 608 Q 523 608 523 618 L 523 878" fill="none" stroke="#0D2633" stroke-width="8"/>
+<path d="M 503 511 L 503 598 Q 503 608 513 608 L 513 608 Q 523 608 523 618 L 523 878" fill="none" stroke="#FCD303" stroke-width="3"/>
+<circle cx="523" cy="878" r="3.5" fill="#FCD303"/>
 <text x="50" y="1052" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FCD303" text-anchor="start" letter-spacing="2">ROUTES</text>
 <g opacity="1">
 <rect x="50" y="1066" width="325" height="46" rx="10" fill="#10303F" stroke="#FCD303" stroke-width="1.5"/>
@@ -789,7 +790,7 @@
 <image x="1258.16" y="1854" width="24" height="24" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZWxsaXBzZSBjeD0iMjU3LjkiIGN5PSIyNjIuMiIgcng9IjIyMS44IiByeT0iMjA2LjciIHN0eWxlPSJmaWxsOiNmZmYiLz48cGF0aCBkPSJNMjMyNSA1MTE0Yy0xNi0yLTY4LTktMTE1LTE1LTI0OC0zMi01MzUtMTIwLTc2OC0yMzQtMjc3LTEzNS00NzUtMjc3LTY5My00OTQtNDA5LTQxMC02NjAtOTE2LTczNC0xNDg0LTIwLTE1NS0yMC00NzQgMC02MzcgNzItNTc5IDMyMC0xMDg3IDczNC0xNTAwIDMyMS0zMjEgNjkzLTU0MCAxMTE2LTY1OCAyNjAtNzMgNDY4LTk3IDc3MC04OSAzODEgMTAgNjk1IDg1IDEwMzAgMjQ2IDQzOSAyMTIgODExIDU0NCAxMDcwIDk1NiAxOTIgMzA1IDMyOSA2OTUgMzcxIDEwNjEgMjAgMTY3IDE0IDUwMC0xMSA2NjQtODMgNTQ3LTMzMiAxMDQ2LTcxNSAxNDMxLTY5IDY5LTE2MCAxNTMtMjAzIDE4OC0yODEgMjI2LTY0NCA0MDktOTg3IDQ5Ni0yMTAgNTQtMzIwIDY3LTU4NSA3MC0xMzcgMi0yNjMgMS0yODAtMW0xNzE4LTExNzhjODctNDIgMTE5LTEyNiA3OS0yMDYtMTktMzktMjItMzktMTE2LTIwLTExMCAyMi0zMTQtMTMtNDcyLTgwLTUxNC0yMjAtOTg0LTc5OC0xMjEzLTE0OTEtNzEtMjE2LTk0LTMzNy0xMTAtNTgwLTE0LTIwNi0yNi0yMTktMjA5LTIxOS03NSAwLTEwNC01LTE1NC0yNS0zNC0xNC02Mi0yNS02My0yNXMtMTAgMTgtMjAgMzlsLTE3IDQwIDQyIDYzYzExNiAxNzQgMjE0IDQ1MiAyNzEgNzczIDMwIDE3MCAzOCA0ODcgMTUgNjQzLTUwIDM0Mi0xOTMgNTg3LTM4NiA2NjQtNDUgMTktNzUgMjMtMTcwIDIzLTExMCAwLTExOC0xLTE4MS0zMy03Mi0zNS0xODAtMTM4LTIzNC0yMjQtMTctMjctMzItNDgtMzUtNDhzLTI0IDE4LTQ1IDQwYy0zOSA0MC00MCA0My0zOSAxMDkgMCA1NyA2IDgwIDMzIDEzNiA2MiAxMjUgMTk5IDIzNCAzNTAgMjc3IDg5IDI2IDI2MiAyNyAzNTEgNCAzMjgtODggNTU0LTQ1MSA2MjAtOTk2IDYtNTIgMTMtOTYgMTUtOThzMjAgMjggMzkgNjdjNDYgOTAgOTEgMTYyIDE3OSAyODEgMzA3IDQxNyA2OTkgNzQ3IDEwMjYgODY0IDE3MSA2MSAzNDYgNzAgNDQ0IDIyIiBzdHlsZT0iZmlsbDojMjYyYTJkIiB0cmFuc2Zvcm09Im1hdHJpeCguMSAwIDAgLS4xIDAgNTEyKSIvPjwvc3ZnPg=="/>
 <text x="1290.16" y="1871" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#E6F1FF" text-anchor="start">Yamtrack</text>
 <line x1="50" y1="2198" x2="1410" y2="2198" stroke="#2B6680" stroke-width="1"/>
-<text x="50" y="2230" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#8FB8CC" text-anchor="start" letter-spacing="1">19 DEC 2026 · POSTER UPDATED</text>
+<text x="50" y="2230" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#8FB8CC" text-anchor="start" letter-spacing="1">21 DEC 2026 · POSTER UPDATED</text>
 <text x="730" y="2230" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#8FB8CC" text-anchor="middle">Made from docs/map/inventory.psd1 · routes and media flow: homelab-map.drawio</text>
 <text x="1410" y="2230" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#8FB8CC" text-anchor="end">Private addresses hidden</text>
 </svg>

@@ -4,16 +4,17 @@ The map shows the homelab as a poster and as a draw.io drawing. The data comes f
 file. A test script compares the inventory, the poster and the drawing with the real homelab, so
 the map cannot become old without a warning.
 
-Status on 2026-10-26: the **poster** gives all the homelab on one page. The pages **Edge**,
-**Hosts** and **Media** of the drawing give the details: the routes, the network tree and the media
-flow. Faginux arranged the page Edge by hand (M4). All use the synthwave theme (read *Theme*). Read
-`PLANS/PIANO-MAPPA-HOMELAB.md`.
+Status on 2026-12-21: the **poster** gives all the homelab on one page. The pages **Edge** and
+**Media** of the drawing give the routes and the media flow. The **network diagram** gives the
+cables, the ports and the services of each host. Since 2026-12-21 it replaces the page Hosts of
+the drawing. Faginux arranged the page Edge and the network diagram by hand. The poster and the
+drawing use the synthwave theme (read *Theme*). Read `PLANS/PIANO-MAPPA-HOMELAB.md`.
 
 ![Homelab poster](homelab-poster.svg)
 
 ![Homelab map, page Edge](homelab-map-edge.svg)
 
-![Homelab map, page Hosts](homelab-map-hosts.svg)
+![Homelab network diagram](homelab-map-network.svg)
 
 ![Homelab map, page Media](homelab-map-media.svg)
 
@@ -22,8 +23,10 @@ flow. Faginux arranged the page Edge by hand (M4). All use the synthwave theme (
 | File | Content |
 |---|---|
 | `inventory.psd1` | The source of the map: hosts, devices, services, containers, routes, links and layout. Change this file first. |
+| `network.homelab.json` | The network diagram for the editor homelab-diagram: ports, cables with speed, services in each host. `tools/homelab-map/New-HomelabDiagram.ps1` makes it from the inventory and keeps the layout of the editor. Private: it is not in the public repo. |
 | `homelab-map.drawio` | The drawing. Open it with draw.io Desktop. Each item has the custom property `map_id`. |
-| `homelab-map-edge.svg`, `homelab-map-hosts.svg`, `homelab-map-media.svg` | The export of each page. `tools/homelab-map/Export-HomelabMap.ps1` makes them. |
+| `homelab-map-edge.svg`, `homelab-map-media.svg` | The export of each page. `tools/homelab-map/Export-HomelabMap.ps1` makes them. |
+| `homelab-map-network.svg` | The export of the network diagram. You make it in the editor (read the procedure below). |
 | `homelab-poster.svg` | The poster. `tools/homelab-map/Export-HomelabPoster.ps1` makes it from the inventory. `Export-HomelabMap.ps1` runs it too. Do not change it by hand. |
 | `homelab-v4.svg` | The inside of ARCADE: the board and each disk. `tools/homelab-map/Export-HomelabV4.ps1` makes it from the inventory. Private: it is not in the public repo. |
 | `hardware/` | The drawings of the devices and of the disks (original simple shapes), and `shapes.psd1` with their sizes and the anchors of the cables. |
@@ -53,22 +56,20 @@ A purple box is a host, with the services that have a route.
 Put the pointer on an item to read its details: host, stack, containers, route and notes. Click
 a service to open its URL.
 
-## How to read the page Hosts
+## How to read the network diagram
 
-The page shows the network as a tree, from the top: the internet, the ISP (fibre FTTH,
-2.5 Gbit/s), the ONT (Nokia G-010G-T), the router, then the switch and the Wi-Fi, then the devices
-on the switch. The links with `View = 'Hosts'` give the chain above the router. Each server is a box with all its services, not only
-the services with a route. The `Uplink` keys of the inventory give the tree.
+The diagram shows the internet, the ONT, the router, the switch, each device with its ports, and
+each server with its hardware and services.
 
 | Item | Meaning |
 |---|---|
-| Yellow line | A network cable. The text on the line tells the port, for example `2.5G port`. |
-| Purple box | A host: its OS and its addresses (LAN / Tailscale), with all its services. |
-| Green box Wi-Fi | The devices on the Wi-Fi of the router. They have no line. |
-| Text under a service | `container`, `N containers`, `job (run --rm)`, `bare metal` or `stopped`, then the route or the endpoint. |
+| Yellow line | A network cable. The text on the line gives the speed, and the line width follows it. |
+| Dotted line | Wi-Fi, or the path over the internet. |
+| Cyan dot next to a name | The device is a member of the tailnet. |
+| `LAN` next to a route | The route accepts only the LAN and the tailnet. |
 
-The lines go from the bottom of the parent to the top of the child, with right angles, so they do
-not cross. The page has no `Layout` block in the inventory: the script calculates the places.
+Put the content in the inventory, not in the editor: the next run of the generator deletes a
+change of content. The file keeps only the layout.
 
 ## How to read the page Media
 
@@ -119,16 +120,16 @@ themselves: when you change a disk or the RAM, change the inventory.
 
 ## Theme
 
-Since 2026-10-21 the three pages use one theme: neon colours on the dark background `#0D2633`
+Since 2026-10-21 the pages of the drawing use one theme: neon colours on the dark background `#0D2633`
 (synthwave). Faginux chose the background and the main colours. The poster uses the same theme
 (2026-10-26). The colours are in `$script:Theme` in `tools/homelab-map/HomelabMap.psm1`.
 
 | Colour | Use |
 |---|---|
-| Yellow `#FCD303` | Main lines: public routes, network cables, media flow. Page titles. |
+| Yellow `#FCD303` | Main lines: public routes, media flow, cables on the poster. Page titles. |
 | Pink `#FF3CAC` | Secondary lines: other links on the page Edge, scripts and tasks that start a target on the page Media. |
 | Orange `#FC9803` | Scheduled Tasks only. |
-| Green `#44C412` | Routes for the tailnet only. Border of the Wi-Fi box and of the legend. |
+| Green `#44C412` | Routes for the tailnet only. Border of the legend. |
 | Purple `#D703FC` | Border of a host box. |
 | Cyan `#00E5FF` | Direct DNS records, reads, the media library. |
 | Red `#FF3B30` | A risk: a route that is private by DNS only. |
@@ -138,7 +139,7 @@ Each icon is on a dark tile. A dark icon gets a light tile (`Tile = 'light'` in
 
 1. Change the value in `$script:Theme`.
 2. Run `./tools/homelab-map/New-HomelabMap.ps1 -Restyle`. The script changes the colours and the
-   labels on the three pages. It does not move an item and does not change the bend points of a
+   labels on the two pages. It does not move an item and does not change the bend points of a
    line.
 3. Run the export and the test (steps 8 and 9 of the procedure below). The export also makes the
    poster again with the new colours.
@@ -162,8 +163,8 @@ Do these steps on ARCADE, in the directory of the repo.
    ```
 
    The script adds the missing items in one row below each page. It does not move the items
-   that are there. A missing page gets a full layout. `-Force -View Hosts` makes only the page
-   Hosts again: the changes by hand on the other pages stay.
+   that are there. A missing page gets a full layout. `-Force -View Media` makes only the page
+   Media again: the changes by hand on the other pages stay.
 4. Open `docs/map/homelab-map.drawio` in draw.io Desktop.
 5. Move the new items into their lane.
 6. Delete the items that the test shows as "in the drawing, not in the inventory".
@@ -176,6 +177,21 @@ Do these steps on ARCADE, in the directory of the repo.
 
 9. Run the test again. Only the known findings must stay (read the next section).
 10. Commit `inventory.psd1`, `homelab-map.drawio` and the SVG files in the same commit.
+
+When the change affects a host, a service, a route or a cable, also make the network diagram
+again:
+
+1. Run `./tools/homelab-map/New-HomelabDiagram.ps1`.
+2. Start the editor homelab-diagram (read `PLANS/PLAN-HOMELAB-DIAGRAM.md`).
+3. Click **Open file...** and select `docs/map/network.homelab.json`.
+4. Click **Export image**.
+5. Click **SVG**.
+6. Clear **Redact private details**. The public export deletes the private values.
+7. Click **Export SVG**. Brave downloads the file into its download folder.
+8. Copy the file over `docs/map/homelab-map-network.svg`.
+9. Commit `network.homelab.json` and `homelab-map-network.svg`.
+
+The test does not see an old `homelab-map-network.svg`.
 
 A change that the drawing does not show (a disk, the RAM, a step of the pipeline) needs only steps
 1, 8, 9 and 10: the poster comes from the inventory, not from the drawing.

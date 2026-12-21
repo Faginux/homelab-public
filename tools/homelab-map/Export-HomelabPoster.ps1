@@ -451,7 +451,8 @@ function Add-WiringView {
     <#
     The hardware and its cables: the provider, the ONT, the router, the switch,
     the devices with Uplink = switch (in the order of the ports, which is the
-    order of the inventory) and the Wi-Fi devices. Returns the Y below the view.
+    order of the inventory), one wired device on a 1G port of the router and the
+    Wi-Fi devices. Returns the Y below the view.
     #>
     [CmdletBinding()]
     param([double]$Top)
@@ -488,6 +489,19 @@ function Add-WiringView {
         if ($wireless[$index].Tailnet) { $name += ' · tailnet' }
         Add-Box -X ($Width - $Margin - 300) -Y $pillY -Width 300 -Height 32 -Radius 16 -Fill $Theme.Panel -Stroke $Theme.Network
         Add-Text -X ($Width - $Margin - 150) -Y ($pillY + 21) -Text $name -Size 13 -Weight '600' -Anchor middle
+    }
+
+    # A wired device on the router (not the switch): at the left, below the ONT.
+    $routerDevices = @($inventory.Hosts | Where-Object { $_.Uplink -eq $router.Id -and $_.Id -ne $switch.Id })
+    if ($routerDevices.Count -gt 1) { throw 'The wiring view has a place for one device on the router only' }
+    foreach ($device in $routerDevices) {
+        if (-not $device.Picture) { throw "'$($device.Id)' is on the router and has no Picture in the inventory" }
+        $anchor = Add-Shape -Name $device.Picture -X $Margin -Y ($Top + 222)
+        $port   = $routerPort.Lan1
+        Add-Cable -Point @($port, @($port[0], $anchor.Eth[1]), $anchor.Eth)
+        $center = $Margin + (Get-HomelabShape -Directory $HardwareDirectory -Name $device.Picture).Width / 2
+        Add-Text -X $center -Y ($Top + 320) -Text $device.Name -Size 17 -Weight '700' -Anchor middle
+        Add-Text -X $center -Y ($Top + 338) -Text (Get-DeviceDetail -Item $device) -Size 11 -Color $Theme.Muted -Anchor middle -Monospace
     }
 
     $switchTop  = $Top + 270

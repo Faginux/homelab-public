@@ -30,8 +30,9 @@
 <path d="M 53 120.0 H 55" fill="none" stroke="#8FB8CC" stroke-width="1.5" stroke-linejoin="round" />
 <rect x="64" y="112" width="8" height="16" rx="1" fill="#071822" stroke="#00E5FF" stroke-width="1" />
 <path d="M 67 120.0 H 69" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-linejoin="round" />
-<rect x="84" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
-<path d="M 88 124 V 117 H 91 V 114 H 97 V 117 H 100 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
+<rect x="84" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
+<path d="M 88 124 V 117 H 91 V 114 H 97 V 117 H 100 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
+<circle cx="87.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
 <rect x="106" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
 <path d="M 110 124 V 117 H 113 V 114 H 119 V 117 H 122 V 124" fill="none" stroke="#8FB8CC" stroke-width="1" stroke-linejoin="round" />
 <rect x="128" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.2" />
@@ -44,7 +45,7 @@
 <rect x="224" y="110" width="20" height="17" rx="2" fill="#071822" stroke="#FCD303" stroke-width="1.6" />
 <path d="M 228 124 V 117 H 231 V 114 H 237 V 117 H 240 V 124" fill="none" stroke="#FCD303" stroke-width="1" stroke-linejoin="round" />
 <circle cx="227.5" cy="113.5" r="1.6" fill="#44C412" stroke="none" stroke-width="1.5"/>
-<text x="127" y="156" font-family="Cascadia Mono" font-size="10" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN 1-4 · 1G</text>
+<text x="142" y="156" font-family="Cascadia Mono" font-size="10" font-weight="400" fill="#8FB8CC" text-anchor="middle">LAN 1-4 · 1G</text>
 <text x="198" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">WAN</text>
 <text x="234" y="100" font-family="Cascadia Mono" font-size="9" font-weight="400" fill="#FCD303" text-anchor="middle">2.5G</text>
 <rect x="268" y="115" width="16" height="9" rx="2" fill="#071822" stroke="#2B6680" stroke-width="1.5" />
