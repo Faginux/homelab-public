@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1460" height="2258" viewBox="0 0 1460 2258">
-<!-- Made by tools/homelab-map/Export-HomelabPoster.ps1. Do not change by hand. inventory-sha256: 2821124f2df22d64c106e046a112891f17bc227d16077bf270858e9967465016 -->
+<!-- Made by tools/homelab-map/Export-HomelabPoster.ps1. Do not change by hand. inventory-sha256: cfc1c35df9857a165d9fee5bc374639ae26fa1cf156226c3111c644a1ea598ee -->
 <title>Homelab poster</title>
 <rect width="100%" height="100%" fill="#0D2633"/>
 <rect x="50" y="46" width="36" height="3" rx="1" fill="#FCD303" stroke="none" stroke-width="1"/>
@@ -9,9 +9,9 @@
 <text x="782" y="128" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#8FB8CC" text-anchor="start" letter-spacing="2">HOSTS</text>
 <text x="950" y="100" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" fill="#E6F1FF" text-anchor="start">48</text>
 <text x="952" y="128" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#8FB8CC" text-anchor="start" letter-spacing="2">GB RAM</text>
-<text x="1120" y="100" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" fill="#E6F1FF" text-anchor="start">43</text>
+<text x="1120" y="100" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" fill="#E6F1FF" text-anchor="start">52</text>
 <text x="1122" y="128" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#8FB8CC" text-anchor="start" letter-spacing="2">CONTAINERS</text>
-<text x="1290" y="100" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" fill="#E6F1FF" text-anchor="start">22</text>
+<text x="1290" y="100" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" fill="#E6F1FF" text-anchor="start">24</text>
 <text x="1292" y="128" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#8FB8CC" text-anchor="start" letter-spacing="2">ROUTES</text>
 <g transform="translate(360 190)">
 <path d="M 54.5 92 L 17.0 6 L 27.0 6 L 69.5 92 Z" fill="#163F53" stroke="#2B6680" stroke-width="1.5" stroke-linejoin="round" />
@@ -406,13 +406,13 @@
 <text x="50" y="1052" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FCD303" text-anchor="start" letter-spacing="2">ROUTES</text>
 <g opacity="1">
 <rect x="50" y="1066" width="325" height="46" rx="10" fill="#10303F" stroke="#FCD303" stroke-width="1.5"/>
-<text x="66" y="1095" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FCD303" text-anchor="start">10</text>
+<text x="66" y="1095" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FCD303" text-anchor="start">11</text>
 <image x="100" y="1078" width="22" height="22" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0ibTE0My4wNSA5My40MiAxLjA3LTMuNzFjMS4yNy00LjQxLjgtOC40OC0xLjM0LTExLjQ4LTItMi43Ni01LjI2LTQuMzgtOS4yNS00LjU3TDU4IDcyLjdhMS40NyAxLjQ3IDAgMCAxLTEuMzUtMiAyIDIgMCAwIDEgMS43NS0xLjM0bDc2LjI2LTFjOS0uNDEgMTguODQtNy43NSAyMi4yNy0xNi43MWw0LjM0LTExLjM2YTIuNjggMi42OCAwIDAgMCAuMTgtMSAzLjMxIDMuMzEgMCAwIDAtLjA2LS41NCA0OS42NyA0OS42NyAwIDAgMC05NS40OS01LjE0IDIyLjM1IDIyLjM1IDAgMCAwLTM1IDIzLjQyQTMxLjczIDMxLjczIDAgMCAwIC4zNCA5My40NWExLjQ3IDEuNDcgMCAwIDAgMS40NSAxLjI3aDEzOS40OWExLjgzIDEuODMgMCAwIDAgMS43Ny0xLjN6IiBzdHlsZT0iZmlsbDojZjQ4MDFmIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSguMDAyIDEzLjE0OSkgc2NhbGUoLjIyOTA3KSIvPjxwYXRoIGQ9Ik0xNjguMjIgNDEuMTVxLTEgMC0yLjEuMDZhLjg4Ljg4IDAgMCAwLS4zMi4wNyAxLjE3IDEuMTcgMCAwIDAtLjc2LjhsLTMgMTAuMjZjLTEuMjggNC40MS0uODEgOC40OCAxLjM0IDExLjQ4YTExLjY1IDExLjY1IDAgMCAwIDkuMjQgNC41N2wxNi4xMSAxYTEuNDQgMS40NCAwIDAgMSAxLjE0LjYyIDEuNSAxLjUgMCAwIDEgLjE3IDEuMzcgMiAyIDAgMCAxLTEuNzUgMS4zNGwtMTYuNzMgMWMtOS4wOS40Mi0xOC44OCA3Ljc1LTIyLjMxIDE2LjdsLTEuMjEgMy4xNmEuOS45IDAgMCAwIC43OSAxLjIyaDU3LjYzYTEuNTUgMS41NSAwIDAgMCAxLjU0LTEuMTcgNDEuMzQgNDEuMzQgMCAwIDAtMzkuNzYtNTIuNDhaIiBzdHlsZT0iZmlsbDojZjlhYjQxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSguMDAyIDEzLjE0OSkgc2NhbGUoLjIyOTA3KSIvPjwvc3ZnPg=="/>
 <text x="132" y="1095" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="600" fill="#E6F1FF" text-anchor="start">Public · Cloudflare + CrowdSec</text>
 </g>
 <g opacity="1">
 <rect x="395" y="1066" width="325" height="46" rx="10" fill="#10303F" stroke="#44C412" stroke-width="1.5"/>
-<text x="411" y="1095" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#44C412" text-anchor="start">11</text>
+<text x="411" y="1095" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#44C412" text-anchor="start">12</text>
 <rect x="442" y="1075" width="28" height="28" rx="5.5" fill="#C9DCE6" stroke="none" stroke-width="1"/>
 <image x="445" y="1078" width="22" height="22" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGcgZmlsbD0iY3VycmVudENvbG9yIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMS4zODYgLTEuMjIpIHNjYWxlKDIuMjE3MSkiPjxjaXJjbGUgY3g9IjMuNCIgY3k9IjMuMjUiIHI9IjIuNyIgY2xhc3M9InRhaWxzY2FsZV9zdmdfX2RvdCB0YWlsc2NhbGVfc3ZnX19kb3QtYTEiIG9wYWNpdHk9Ii4yIi8+PGNpcmNsZSBjeD0iMy40IiBjeT0iMTEuMyIgcj0iMi43IiBjbGFzcz0idGFpbHNjYWxlX3N2Z19fZG90IHRhaWxzY2FsZV9zdmdfX2RvdC1hMiIvPjxjaXJjbGUgY3g9IjMuNCIgY3k9IjE5LjUiIHI9IjIuNyIgY2xhc3M9InRhaWxzY2FsZV9zdmdfX2RvdCB0YWlsc2NhbGVfc3ZnX19kb3QtYTMiIG9wYWNpdHk9Ii4yIi8+PGNpcmNsZSBjeD0iMTEuNSIgY3k9IjExLjMiIHI9IjIuNyIgY2xhc3M9InRhaWxzY2FsZV9zdmdfX2RvdCB0YWlsc2NhbGVfc3ZnX19kb3QtYjEiLz48Y2lyY2xlIGN4PSIxMS41IiBjeT0iMTkuNSIgcj0iMi43IiBjbGFzcz0idGFpbHNjYWxlX3N2Z19fZG90IHRhaWxzY2FsZV9zdmdfX2RvdC1iMiIvPjxjaXJjbGUgY3g9IjExLjUiIGN5PSIzLjI1IiByPSIyLjciIGNsYXNzPSJ0YWlsc2NhbGVfc3ZnX19kb3QgdGFpbHNjYWxlX3N2Z19fZG90LWIzIiBvcGFjaXR5PSIuMiIvPjxjaXJjbGUgY3g9IjE5LjUiIGN5PSIzLjI1IiByPSIyLjciIGNsYXNzPSJ0YWlsc2NhbGVfc3ZnX19kb3QgdGFpbHNjYWxlX3N2Z19fZG90LWMxIiBvcGFjaXR5PSIuMiIvPjxjaXJjbGUgY3g9IjE5LjUiIGN5PSIxMS4zIiByPSIyLjciIGNsYXNzPSJ0YWlsc2NhbGVfc3ZnX19kb3QgdGFpbHNjYWxlX3N2Z19fZG90LWMyIi8+PGNpcmNsZSBjeD0iMTkuNSIgY3k9IjE5LjUiIHI9IjIuNyIgY2xhc3M9InRhaWxzY2FsZV9zdmdfX2RvdCB0YWlsc2NhbGVfc3ZnX19kb3QtYzMiIG9wYWNpdHk9Ii4yIi8+PC9nPjwvc3ZnPg=="/>
 <text x="477" y="1095" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="600" fill="#E6F1FF" text-anchor="start">Tailnet only · remote_ip</text>
@@ -529,6 +529,18 @@
 <rect x="72" y="1660" width="98" height="70" rx="8" fill="#12384A" stroke="#2B6680" stroke-width="1"/>
 <image x="106" y="1670" width="30" height="30" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIGlkPSJMYXllcl8xIiB4PSIwIiB5PSIwIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjM4LjUgMC41IDEzNSAyMTEiPjxzdHlsZT4uc3Qze2ZpbGw6bm9uZTtzdHJva2U6I2Q0MDAwMDtzdHJva2Utd2lkdGg6MTV9PC9zdHlsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2IDYpIj48cGF0aCBkPSJNNTggMTY4VjcwYzAtMjcuNiAyMi40LTUwIDUwLTUwaDIwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojZjYwO3N0cm9rZS13aWR0aDoyNSIvPjxwYXRoIGQ9Ik01OCAxNjh2LTMwYzAtMjcuNiAyMi40LTUwIDUwLTUwaDIwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojZDQwMDAwO3N0cm9rZS13aWR0aDoyNSIvPjxjaXJjbGUgY3g9IjE0MiIgY3k9IjIwIiByPSIxOCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6I2Y2MDtzdHJva2Utd2lkdGg6MTUiLz48Y2lyY2xlIGN4PSIxNDIiIGN5PSI4OCIgcj0iMTgiIGNsYXNzPSJzdDMiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjE4MCIgcj0iMTgiIGNsYXNzPSJzdDMiLz48L2c+PC9zdmc+"/>
 <text x="121" y="1719" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#E6F1FF" text-anchor="middle">Forgejo</text>
+</g>
+<g opacity="1">
+<rect x="178" y="1660" width="98" height="70" rx="8" fill="#12384A" stroke="#2B6680" stroke-width="1"/>
+<rect x="212" y="1670" width="30" height="30" rx="7.5" fill="none" stroke="#00E5FF" stroke-width="1.5"/>
+<text x="227" y="1689.8" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.6" font-weight="700" fill="#00E5FF" text-anchor="middle">CA</text>
+<text x="227" y="1719" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#E6F1FF" text-anchor="middle">Caveau ×8</text>
+</g>
+<g opacity="1">
+<rect x="284" y="1660" width="98" height="70" rx="8" fill="#12384A" stroke="#2B6680" stroke-width="1"/>
+<rect x="318" y="1670" width="30" height="30" rx="7.5" fill="none" stroke="#00E5FF" stroke-width="1.5"/>
+<text x="333" y="1689.8" font-family="'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.6" font-weight="700" fill="#00E5FF" text-anchor="middle">BP</text>
+<text x="333" y="1719" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#E6F1FF" text-anchor="middle">BustePaga</text>
 </g>
 <rect x="540" y="1142" width="460" height="1036" rx="14" fill="#10303F" stroke="#D703FC" stroke-width="1.5"/>
 <rect x="539" y="1162" width="4" height="20" rx="1" fill="#FF3CAC" stroke="none" stroke-width="1"/>

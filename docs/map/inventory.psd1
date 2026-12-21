@@ -244,6 +244,25 @@
            Role = 'Self-hosted Git server (origin for homelab and project-tracker, push mirrors to GitHub).'
            Containers = @(@{ Name = 'forgejo'; State = 'running' }) }
 
+        # Caveau and BustePaga are not complete (2026-12-21): the entries give what runs now.
+        @{ Id = 'caveau'; Name = 'Caveau (Supabase)'; Host = 'the-grid'; Kind = 'container'
+           Stack = 'nodes/the-grid/caveau'
+           Role = 'Backend of the Caveau app, in development.'
+           Containers = @(
+               @{ Name = 'caveau-db'; State = 'running' }
+               @{ Name = 'caveau-auth'; State = 'running' }
+               @{ Name = 'caveau-rest'; State = 'running' }
+               @{ Name = 'caveau-storage'; State = 'running' }
+               @{ Name = 'caveau-meta'; State = 'running' }
+               @{ Name = 'caveau-functions'; State = 'running' }
+               @{ Name = 'caveau-studio'; State = 'running' }
+               @{ Name = 'caveau-envoy'; State = 'running' }
+           ) }
+        @{ Id = 'bustepaga'; Name = 'BustePaga'; Host = 'the-grid'; Kind = 'container'
+           Stack = 'nodes/the-grid/bustepaga'
+           Role = 'Private web application, in development.'
+           Containers = @(@{ Name = 'bustepaga'; State = 'running' }) }
+
         # --- ARCADE: containers ---
         @{ Id = 'immich'; Name = 'Immich'; Host = 'arcade'; Kind = 'container'; Icon = 'immich'
            Stack = 'stacks/immich'; Homepage = 'Immich'
@@ -375,6 +394,8 @@
         # Forgejo (PLANS/PLAN-FORGEJO.md, 2026-12-11) and Hermes Desktop (PLANS/PLAN-HERMES.md, 2026-12-17): tailnet only.
         @{ Hostname = 'git.homelab.example';       Service = 'forgejo';     Via = 'caddy'; Backend = '198.51.100.20:3000'; Exposure = 'tailnet-enforced'; Dns = 'tailnet'
            Note = 'Git over SSH connects directly to port 2222 of the-grid without Caddy.' }
+        @{ Hostname = 'caveau-api.homelab.example'; Service = 'caveau';    Via = 'caddy'; Backend = '198.51.100.20:8020'; Exposure = 'public-crowdsec' }
+        @{ Hostname = 'buste.homelab.example';     Service = 'bustepaga';   Via = 'caddy'; Backend = '198.51.100.20:8030'; Exposure = 'tailnet-enforced'; Dns = 'tailnet' }
         @{ Hostname = 'hermes.homelab.example';    Service = 'hermes';      Via = 'caddy'; Backend = '198.51.100.10:9120';   Exposure = 'tailnet-enforced'; Dns = 'tailnet'
            Note = 'Tailnet only (PLANS/PLAN-HERMES.md H5). Pocket ID OIDC passkey sign-in for web and Android app.' }
 
