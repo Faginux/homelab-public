@@ -207,7 +207,10 @@ function Get-HomelabDiagramProject {
         }
     }
 
-    $links.Add([ordered]@{ id = 'forward-443'; kind = 'flow'; a = [ordered]@{ node = 'internet' }; b = [ordered]@{ node = 'caddy' }; label = '443/tcp' })
+    # The line ends on the box of the Caddy host, not on the Caddy card: it can then
+    # enter the box from above and cross no other card.
+    $edge = ($Inventory.Services | Where-Object { $_.Id -eq 'caddy' }).Host
+    $links.Add([ordered]@{ id = 'forward-443'; kind = 'flow'; a = [ordered]@{ node = 'internet' }; b = [ordered]@{ node = $edge }; label = '443/tcp' })
 
     return [ordered]@{
         schemaVersion = 3
