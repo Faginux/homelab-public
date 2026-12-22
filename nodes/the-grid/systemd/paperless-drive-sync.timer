@@ -1,0 +1,16 @@
+[Unit]
+Description=Check the Google Drive directory for Paperless once a day (19:20)
+
+[Timer]
+# Daily at 19:20 (Europe/Rome).
+# No other fixed daily job runs on the-grid between 11:13 and 20:00. Minute :20 stays
+# away from :05 and :06/10 (Paperless classifier and mail check), :17 (cron.hourly)
+# and :30 (network check). Runs 40 minutes before Sunday bw_sync (20:00) and
+# 100 minutes before the evening compose drift check (21:00).
+OnCalendar=*-*-* 19:20:00
+AccuracySec=10s
+Persistent=true
+Unit=paperless-drive-sync.service
+
+[Install]
+WantedBy=timers.target

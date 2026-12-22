@@ -1,0 +1,20 @@
+[Unit]
+Description=Copy new files from the Google Drive directory to Paperless consume
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# ops (1000:1000) owns /srv/docker/paperless/consume and the secret files.
+User=ops
+# Creates /var/lib/paperless-drive-sync (owned by ops) and sets $STATE_DIRECTORY.
+StateDirectory=paperless-drive-sync
+ExecStart=/usr/local/bin/paperless-drive-sync.sh
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=true
+ReadWritePaths=/srv/docker/paperless/consume /srv/docker/_secrets/paperless-drive-sync
+TimeoutStartSec=10min

@@ -606,3 +606,94 @@ systemctl show cpu-boost-off.service -p ActiveState,SubState,Result   # active /
 
 Do this check again after the first reboot. The wait for `acpi_cpufreq` is the part that only a
 real boot can test.
+
+---
+
+## Google Drive archive sync for Paperless — `paperless-drive-sync.*`
+
+This timer checks one Google Drive directory every day at **19:20**. It lists files by Google Drive
+ID and MD5 hash, copies only unseen files into a local staging directory and moves each file flat
+into `/srv/docker/paperless/consume`. It never changes or deletes files on Google Drive.
+
+| File here | Real destination on the-grid | Permissions |
+|---|---|---|
+| `paperless-drive-sync.sh` | `/usr/local/bin/paperless-drive-sync.sh` | `755`, root |
+| `paperless-drive-sync.service` | `/etc/systemd/system/paperless-drive-sync.service` | `644`, root |
+| `paperless-drive-sync.timer` | `/etc/systemd/system/paperless-drive-sync.timer` | `644`, root |
+
+Non-obvious choices:
+
+- **Copy-only mode with a local ledger.** Paperless deletes files from `consume` after import, so a
+  plain `rclone copy` would download every old file again on each round. The script keeps a
+  tab-separated ledger in `/var/lib/paperless-drive-sync/seen.tsv` (`id`, `md5`, `path`). It checks
+  `(id, md5)` from `rclone lsf`, skips files that already match and never calls `rclone move` or
+  `rclone delete`. A rename on Google Drive keeps the same `id` and `md5`, so it triggers no
+  duplicate import.
+- **One-time `--seed` baseline.** Run `paperless-drive-sync.sh --seed` on an existing Google Drive
+  archive directory before the first real round. This records every current file in `seen.tsv`
+  without copying old documents again.
+- **Full `drive` scope with `root_folder_id`.** The `drive.file` scope cannot read files that a
+  user uploads from a browser or phone. Restrict `rclone` to the target directory with
+  `root_folder_id` in `rclone.conf`.
+- **Configuration under `/srv/docker/_secrets/`.** The `rclone` file stays in
+  `/srv/docker/_secrets/paperless-drive-sync/rclone.conf` (`0600`, owner `ops`). `rclone`
+  updates the OAuth token in place. `dvb-local` includes `/srv/docker` in the encrypted backup.
+- **Local staging before `consume`.** The script downloads each new file into
+  `/var/lib/paperless-drive-sync/staging` first. Then `mv` moves the file flat into
+  `/srv/docker/paperless/consume`. Both paths sit on the root `ext4` filesystem, so `mv` executes
+  an atomic rename. Paperless `inotify` never reads a partial file. The script flattens
+  subdirectories because `PAPERLESS_CONSUMER_RECURSIVE` stays disabled.
+- **Cache inside `$STATE_DIRECTORY`.** `--cache-dir` points inside
+  `/var/lib/paperless-drive-sync/cache`. This allows `ProtectHome=yes` to block `/home/ops`
+  without errors from `rclone`.
+- **Telegram alerts only on state changes.** The script uses the shared "Ops" bot from
+  `/srv/docker/_secrets/telegram`. It sends one alert when the state goes from `ok` to `bad`, one
+  reminder each day while the problem continues and one recovery message when the state returns to
+  `ok`.
+- **Daily schedule at 19:20.** No other fixed daily job runs on the-grid between 11:13 and 20:00.
+  Minute `:20` stays clear of `:05` and `:06/10` Paperless tasks, `:17` (`cron.hourly`) and `:30`
+  (network check). Documents that arrive during the workday enter Paperless the same evening.
+
+### Activation
+
+First install `rclone` and create `/srv/docker/_secrets/paperless-drive-sync/rclone.conf` with
+your OAuth credentials and `root_folder_id`. Install the files, seed the ledger if the directory
+already holds old documents, run a dry run and then enable the timer:
+
+```bash
+cd ~/github/homelab/nodes/the-grid/systemd
+sudo install -m 755 -o root -g root paperless-drive-sync.sh /usr/local/bin/
+sudo install -m 644 -o root -g root paperless-drive-sync.service paperless-drive-sync.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+/usr/local/bin/paperless-drive-sync.sh --seed
+/usr/local/bin/paperless-drive-sync.sh --dry-run
+sudo systemctl enable --now paperless-drive-sync.timer
+```
+
+### Verification
+
+```bash
+systemctl list-timers paperless-drive-sync.timer
+systemctl show paperless-drive-sync.service -p Result,ExecMainStatus
+journalctl -u paperless-drive-sync -n 30 --no-pager
+/usr/local/bin/paperless-drive-sync.sh --dry-run
+```
+
+To test Telegram without changing the real state, use a separate state directory and a missing
+configuration file:
+
+```bash
+/usr/local/bin/paperless-drive-sync.sh --test --config /nonexistent --state-dir /tmp/pds-test
+rm -rf /tmp/pds-test
+```
+
+### Rollback
+
+```bash
+sudo systemctl disable --now paperless-drive-sync.timer
+sudo rm -f /etc/systemd/system/paperless-drive-sync.service /etc/systemd/system/paperless-drive-sync.timer /usr/local/bin/paperless-drive-sync.sh
+sudo systemctl daemon-reload
+```
+
+Keep `/srv/docker/_secrets/paperless-drive-sync` and `/var/lib/paperless-drive-sync` until Faginux
+approves their deletion.
