@@ -34,8 +34,10 @@ notification on. "Public" monitors go through Cloudflare and Caddy, the full pat
 | Sauron | Scrutiny | `http://198.51.100.20:8085` | |
 | Sauron | Beszel | `http://192.0.2.30:8090` | Kuma watches the hub that watches the-grid |
 | Sauron | Homepage | `http://198.51.100.30:3000` | |
+| Sauron | scope LAN | TCP port `192.0.2.30:22` | Type "TCP Port". The host answers on the LAN. DRAFT: not created yet |
+| Sauron | scope Tailscale | TCP port `198.51.100.30:22` | Type "TCP Port". The host answers on the tailnet. DRAFT: not created yet |
 | Infrastructure | Komodo | `http://198.51.100.20:9120` | |
-| Infrastructure | Glances the-grid | `http://198.51.100.20:61208/api/4/status` | data of the Homepage panel |
+| Infrastructure | Glances the-grid | `http://198.51.100.20:61208/healthz` | data of the Homepage panel (Glances 5 uses `/healthz`, not `/api/5/status`) |
 | Infrastructure | Glances ARCADE | `http://198.51.100.10:18208/api/4/status` | data of the Homepage panel |
 | Media | Plex | `http://192.0.2.10:32400/identity` | |
 | Media | Tautulli | `http://198.51.100.20:8181` | |
@@ -54,6 +56,20 @@ notification on. "Public" monitors go through Cloudflare and Caddy, the full pat
 | Public | vault.homelab.example | `https://vault.homelab.example/alive` | Cloudflare + Caddy + CrowdSec |
 | Public | immich.homelab.example | `https://immich.homelab.example` | DNS only: checks the public IP and the certificate of Caddy. Certificate expiry alert on, 14 days. |
 | Public | seerr.homelab.example | `https://seerr.homelab.example` | Cloudflare + Caddy |
+
+## How to read an alert about the scope
+
+Since 2026-12-23 the `komodo-watchdog` on the scope reaches Komodo through the LAN (split DNS,
+`PROBLEMI-E-SOLUZIONI.md` §1.8). It no longer tests the Tailscale link of the scope, and it cannot
+report its own host down. Kuma on the-grid watches both:
+
+| "scope LAN" | "scope Tailscale" | Meaning |
+|---|---|---|
+| down | down | The scope is off, or its network is down. |
+| up | down | The scope runs, but Tailscale is logged out or stopped (`PROBLEMI-E-SOLUZIONI.md` §1.6). Run `ssh scope "sudo tailscale up"`. |
+| down | up | A LAN problem only. Rare. Check the switch and the cable. |
+
+Alert after 2 failed checks (about 2 minutes). Both monitors use the Telegram notification of Kuma.
 
 ## First start (Faginux, by hand)
 

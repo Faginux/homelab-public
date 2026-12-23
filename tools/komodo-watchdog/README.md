@@ -51,7 +51,10 @@ Desktop backend restarts in 2-3 s).
 API is not a failure of the tool. The tool exits 1 only if it cannot work (secrets, state,
 Telegram send). In this case, `systemctl --failed` shows the tool.
 
-**Known limit:** when the scope stops, nobody receives a warning. The Beszel hub has the same limit.
+**Known limit:** when the scope stops, this tool and the Beszel hub send nothing. Uptime Kuma on the-grid
+sends the alert: monitors "scope LAN" and "scope Tailscale" (`nodes/the-grid/uptime-kuma/README.md`).
+Since 2026-12-23 the tool reaches Komodo through the LAN, so it does not test the Tailscale link of the
+scope. The monitor "scope Tailscale" does.
 
 ## Non-obvious choices
 

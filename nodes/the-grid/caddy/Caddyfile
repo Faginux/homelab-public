@@ -199,12 +199,16 @@
         # (finding F1, PLANS/PIANO-MAPPA-HOMELAB.md). Since 2026-10-20 each matcher has
         # remote_ip on the TCP peer. Only the tailnet passes, and the rest goes
         # to the 404 fallback.
-        # No CrowdSec - traffic only from the trusted VPN.
+        # LAN clients (192.0.2.0/24) also pass: the router DNS (dnsmasq) answers
+        # these names with the LAN IP of the-grid, so a phone at home needs no Tailscale.
+        # The router port forward keeps the public source IP, so the Internet
+        # still gets the 404 fallback. DRAFT: not live until Faginux approves.
+        # No CrowdSec - traffic only from the trusted VPN and the LAN.
         # =============================================
 
         @radarr {
                 host radarr.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @radarr {
                 reverse_proxy 192.0.2.10:7878
@@ -212,7 +216,7 @@
 
         @sonarr {
                 host sonarr.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @sonarr {
                 reverse_proxy 192.0.2.10:8989
@@ -220,7 +224,7 @@
 
         @prowlarr {
                 host prowlarr.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @prowlarr {
                 reverse_proxy 192.0.2.10:9696
@@ -228,7 +232,7 @@
 
         @tdarr {
                 host tdarr.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @tdarr {
                 reverse_proxy 192.0.2.10:8265
@@ -236,7 +240,7 @@
 
         @beszel {
                 host beszel.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @beszel {
                 reverse_proxy 192.0.2.30:8090
@@ -249,7 +253,7 @@
         # (The operator removed the DockHand block, same scheme, on 2026-10-14.)
         @komodo {
                 host komodo.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @komodo {
                 reverse_proxy 198.51.100.20:9120
@@ -261,7 +265,7 @@
         # Tailscale IP of the scope. Docker publishes the port only there.
         @home {
                 host home.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @home {
                 reverse_proxy 198.51.100.30:3000
@@ -272,7 +276,7 @@
         # route must stay private. Same scheme as home: remote_ip on the TCP peer.
         @uptime {
                 host uptime.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @uptime {
                 reverse_proxy 198.51.100.20:3001
@@ -281,7 +285,7 @@
         # Scrutiny: NO login, and its API can delete a device. Private only.
         @scrutiny {
                 host scrutiny.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @scrutiny {
                 reverse_proxy 198.51.100.20:8085
@@ -291,7 +295,7 @@
         # Git over SSH does not pass here: clients use port 2222 of the-grid direct.
         @forgejo {
                 host git.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @forgejo {
                 reverse_proxy 198.51.100.20:3000
@@ -300,7 +304,7 @@
         # Bustepaga: private, tailnet only.
         @bustepaga {
                 host buste.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @bustepaga {
                 reverse_proxy 198.51.100.20:8030
@@ -311,7 +315,7 @@
         # Pocket ID OIDC sign-in. flush_interval -1 keeps streaming replies live.
         @hermes {
                 host hermes.homelab.example
-                remote_ip 100.64.0.0/10
+                remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @hermes {
                 reverse_proxy 198.51.100.10:9120 {
