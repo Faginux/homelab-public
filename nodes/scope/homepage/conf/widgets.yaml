@@ -67,8 +67,8 @@
 # api.open-meteo.com. They are rounded to 2 decimals (about 1 km) on
 # purpose: the weather does not need the exact position of the house.
 - openmeteo:
-    latitude: 43.18
-    longitude: 13.60
+    latitude: 0.0
+    longitude: 0.0
     timezone: Europe/Rome
     units: metric
     cache: 10
