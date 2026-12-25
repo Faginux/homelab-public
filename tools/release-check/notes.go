@@ -16,6 +16,7 @@ type ghRelease struct {
 	Body       string `json:"body"`
 	Prerelease bool   `json:"prerelease"`
 	Draft      bool   `json:"draft"`
+	Published  string `json:"published_at"`
 }
 
 // releaseSource gives the releases of one GitHub repository.

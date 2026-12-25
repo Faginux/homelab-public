@@ -301,12 +301,18 @@
                 reverse_proxy 198.51.100.20:3000
         }
 
-        # Bustepaga: private, tailnet only.
+        # Bustepaga: private, tailnet and LAN. Details: README.md of its stack.
         @bustepaga {
                 host buste.homelab.example
                 remote_ip 100.64.0.0/10 192.0.2.0/24
         }
         handle @bustepaga {
+                # Sign-in at the proxy.
+                basic_auth {
+                        import /config/spoolman-basic-auth.txt
+                }
+                # The browser must not keep these pages (PROBLEMI-E-SOLUZIONI.md 10.8).
+                header Cache-Control "no-store"
                 reverse_proxy 198.51.100.20:8030
         }
 

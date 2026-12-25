@@ -97,13 +97,23 @@ func main() {
 	hostLabel := flag.String("host-label", "the-grid", "host name in the message")
 	dryRun := flag.Bool("dry-run", os.Getenv("DRY_RUN") == "1", "print the message instead of sending it, and do not save the state (also DRY_RUN=1)")
 	jsonOut := flag.Bool("json", false, "print the findings as JSON on stdout and exit: no message, no state, no secret")
+	only := flag.String("only", "", "with -json: check only these images (short names, comma between them)")
+	release := flag.Bool("release", false, "print facts about one update as JSON: release-check -release <GitHub releases URL> <current version> <new version>")
 	flag.Parse()
+
+	if *release {
+		if err := releaseErr(os.Stdout, newReleaseClient(), flag.Args()); err != nil {
+			fmt.Fprintln(os.Stderr, "release-check:", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	if *cfgPath == "" {
 		*cfgPath = filepath.Join(*repo, "tools", "release-check", "config.json")
 	}
 	if *jsonOut {
-		if err := jsonErr(*repo, *cfgPath); err != nil {
+		if err := jsonErr(*repo, *cfgPath, *only); err != nil {
 			fmt.Fprintln(os.Stderr, "release-check:", err)
 			os.Exit(1)
 		}

@@ -56,6 +56,7 @@ notification on. "Public" monitors go through Cloudflare and Caddy, the full pat
 | Public | vault.homelab.example | `https://vault.homelab.example/alive` | Cloudflare + Caddy + CrowdSec |
 | Public | immich.homelab.example | `https://immich.homelab.example` | DNS only: checks the public IP and the certificate of Caddy. Certificate expiry alert on, 14 days. |
 | Public | seerr.homelab.example | `https://seerr.homelab.example` | Cloudflare + Caddy |
+| Jobs | Aggiornamenti container (V4) | push, 50 h | Since 2026-12-25. The task `Docker-Auto-Update` on ARCADE calls the push URL after each complete run (`tools/claude-ops/README.md`). Not on the status page. The push URL is a secret. |
 
 ## How to read an alert about the scope
 

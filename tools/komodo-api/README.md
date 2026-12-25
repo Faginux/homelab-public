@@ -15,7 +15,7 @@ real key gives these permissions (read again on 2026-12-06):
 | What | Permission |
 |---|---|
 | 12 Stacks (V4 and the-grid) | Execute + Inspect + Logs |
-| `recyclarr` (V4), `scrutiny` and `uptime-kuma` (the-grid, since 2026-12-06): created by `claude-ops` | Write + Inspect + Logs + Terminal. Komodo gives these permissions to the creator. Faginux keeps them on these Stacks by choice. |
+| `recyclarr` (V4), `scrutiny` and `uptime-kuma` (the-grid, since 2026-12-06), `glances` (the-grid, since 2026-12-25): created by `claude-ops` | Write + Inspect + Logs + Terminal. Komodo gives these permissions to the creator. Faginux keeps them on these Stacks by choice. |
 | Server `the-grid` | Read + Inspect + Logs + Attach |
 | Server `arcade` | Read + Inspect + Logs + Attach. Faginux removed Attach on 2026-11-25 and gave it again for `PLANS/PLAN-SAURON.md`. He keeps it for some time (decision of 2026-12-06), so that the key can create Stacks. |
 | Procedure "Poll updates (mai deploy)" | Execute |
@@ -70,7 +70,7 @@ Claude runs Deploy, Destroy, Delete and the container actions only with the conf
 One path can do actions without a new confirmation: the Scheduled Task
 `Docker e Container Update (V4)` in AGGIORNA mode, through
 `tools/claude-ops/Invoke-ClaudeOps.ps1 -Execute` only. That script allows only PullStack,
-DeployStack and RestartStack of one service in an approved list, with an automatic rollback.
+DeployStack, RestartStack and StopStack of one service in an approved list, with an automatic rollback.
 The task cannot call this script (`Invoke-KomodoApi.ps1`) directly: its permissions deny it.
 The rule and its limits are in `CLAUDE.md` (Regola numero uno) and in `PLANS/PLAN-CLAUDE-OPS.md`.
 

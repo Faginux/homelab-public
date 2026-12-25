@@ -25,6 +25,29 @@ type config struct {
 	NotifySafe bool                   `json:"notify_safe"`
 	Roots      []root                 `json:"roots"`
 	Images     map[string]imageConfig `json:"images"` // key = short image name ("mariadb")
+
+	only []string // short image names of -only. Empty = all images.
+}
+
+// keepOnly drops the targets that -only does not name. A name with no target is an error:
+// without it, a renamed image looks like "no news" for ever.
+func keepOnly(targets []target, only []string) ([]target, error) {
+	if len(only) == 0 {
+		return targets, nil
+	}
+	var kept []target
+	for _, name := range only {
+		found := false
+		for _, t := range targets {
+			if t.Ref.Name == name {
+				kept, found = append(kept, t), true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("-only: no pinned image has the name %q", name)
+		}
+	}
+	return kept, nil
 }
 
 func loadConfig(path string) (config, error) {
@@ -122,6 +145,7 @@ type finding struct {
 	Notes        string
 	Pin          string // the tag of the pin
 	Safe         string // newest version in the track, "" if none
+	Patch        string // newest version with the same first two parts, "" if none (only for -json)
 	Major        string // newest version with a higher first part, "" if none
 	NewDigest    string // digest of the pinned tag in the registry, only if it differs from the pin
 	RebuildAlert bool   // the config asks for a message on a rebuild of this image, also in quiet mode
@@ -151,6 +175,9 @@ func evaluate(ctx context.Context, reg registry, src releaseSource, t target) fi
 		safe, major := pickCandidates(t.Track, pinVer, tags)
 		if safe != nil {
 			f.Safe = safe.String()
+			if patch := newestPatch(pinVer, tags); patch != nil {
+				f.Patch = patch.String()
+			}
 			if src != nil && t.Notes != "" {
 				sec, err := scanSecurity(ctx, src, t.Notes, pinVer, *safe)
 				if err != nil {
@@ -433,6 +460,10 @@ func scanAndEvaluate(ctx context.Context, repo fs.FS, cfg config, reg registry, 
 	targets, stale := buildTargets(pins, cfg)
 	for _, name := range stale {
 		logf("warning: config entry %q matches no pin", name)
+	}
+	targets, err = keepOnly(targets, cfg.only)
+	if err != nil {
+		return nil, err
 	}
 	logf("images to check: %d", len(targets))
 	var findings []finding

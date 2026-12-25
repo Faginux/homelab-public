@@ -92,6 +92,13 @@ func inTrack(track string, pin, cand version) bool {
 	return false
 }
 
+// newestPatch returns the highest version with the same first two parts, or nil. An automatic
+// update takes it when a newer minor is also there.
+func newestPatch(pin version, tags []string) *version {
+	patch, _ := pickCandidates(trackMinor, pin, tags)
+	return patch
+}
+
 // pickCandidates returns the highest newer version in the track ("safe") and the
 // highest newer version with a higher first part that is outside the track ("major").
 // Both are nil when there is none.

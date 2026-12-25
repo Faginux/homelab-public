@@ -126,9 +126,23 @@ Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
 scp $env:TEMP\release-check the-grid:/tmp/release-check
 ```
 
-`-json` prints the images with news as JSON on stdout (name, places, pin, safe, major, security,
-error) and exits. It sends no message, saves no state and needs no secret. The log goes to stderr.
+`-json` prints the images with news as JSON on stdout (name, places, pin, safe, patch, major, security,
+notes_error, error) and exits. `patch` is the newest version with the same first two parts as the pin. It sends no message, saves no state and needs no secret. The log goes to stderr.
+`-only louislam/uptime-kuma,nicolargo/glances` checks only these images. A name that no compose file has is an error.
 The weekly task reads this output (`PLANS/PLAN-RELEASE-AUTOUPDATE.md`).
+
+`-release` prints facts about one update as JSON and exits. It reads the GitHub releases after the
+first version, up to and including the second version. It needs no secret and decides nothing:
+
+```powershell
+go run . -release https://github.com/nicolargo/glances/releases 5.0.0-full 5.0.1-full
+```
+
+- `breaking` lists the releases whose text has words such as "breaking" or "must be changed". The
+  list of words is wide on purpose: a false positive only makes the update wait for Faginux.
+- `found` is `false` if the second version has no release. `empty_notes` lists releases with no text.
+- An error gives exit code 1. One error is "the list of releases does not reach the current version":
+  GitHub gives one page, so the range could have a hole.
 
 Flags: `-repo` (root of the clone, default `.`), `-config`, `-secrets-dir`, `-state` (default
 `$STATE_DIRECTORY/state.json`), `-host-label`, `-dry-run` (or `DRY_RUN=1`).

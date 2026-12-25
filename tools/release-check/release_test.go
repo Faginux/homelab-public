@@ -865,3 +865,16 @@ func TestRepoConfigAsksRebuildNoticeForCaddy(t *testing.T) {
 		t.Error("the serfriz Caddy image must have notify_rebuild")
 	}
 }
+
+func TestKeepOnly(t *testing.T) {
+	targets := []target{{Ref: imageRef{Name: "a/a", Tag: "1.0.0"}}, {Ref: imageRef{Name: "b/b", Tag: "1.0.0"}}, {Ref: imageRef{Name: "a/a", Tag: "2.0.0"}}}
+	if got, err := keepOnly(targets, nil); err != nil || len(got) != 3 {
+		t.Errorf("no filter: got %d targets, %v; want 3", len(got), err)
+	}
+	if got, err := keepOnly(targets, []string{"a/a"}); err != nil || len(got) != 2 {
+		t.Errorf("a/a: got %d targets, %v; want 2", len(got), err)
+	}
+	if _, err := keepOnly(targets, []string{"a/a", "c/c"}); err == nil {
+		t.Error("a name that no compose file has must be an error")
+	}
+}

@@ -203,14 +203,19 @@ if [ -z "$problems" ]; then
         --config "$RCLONE_CONFIG"
         --drive-skip-gdocs
         --drive-skip-shortcuts
+        --contimeout 15s
+        --timeout 2m
+    )
+    # Filters apply to the listing only. "rclone copyto" refuses a single-file copy
+    # when a filter is active ("can't limit to single files when using filters").
+    # The listing has already removed these files, so copyto does not need them.
+    lsf_filter_args=(
         --exclude '*.tmp'
         --exclude '*.part'
         --exclude '*.crdownload'
         --exclude '.DS_Store'
         --exclude 'Thumbs.db'
         --exclude 'desktop.ini'
-        --contimeout 15s
-        --timeout 2m
     )
 
     if [ "$DRY_RUN" -eq 1 ]; then
@@ -221,7 +226,7 @@ if [ -z "$problems" ]; then
     fi
 
     lsf_err_file=$(mktemp)
-    if lsf_csv=$(rclone lsf "${rclone_args[@]}" --cache-dir "$active_cache" --log-level ERROR \
+    if lsf_csv=$(rclone lsf "${rclone_args[@]}" "${lsf_filter_args[@]}" --cache-dir "$active_cache" --log-level ERROR \
         -R --files-only --csv --format ihp "${REMOTE_NAME}:" 2>"$lsf_err_file"); then
         lsf_rc=0
     else

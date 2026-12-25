@@ -37,7 +37,7 @@
     },
     "mariadb": {
       "track": "minor",
-      "notes": "https://mariadb.com/kb/en/release-notes-mariadb-10-11-series/"
+      "notes": "https://mariadb.com/docs/release-notes/community-server/12.3"
     },
     "paperless-ngx/paperless-ngx": {
       "track": "major",
@@ -74,6 +74,22 @@
     "caronc/apprise": {
       "track": "major",
       "notes": "https://github.com/caronc/apprise-api/releases"
+    },
+    "louislam/uptime-kuma": {
+      "track": "major",
+      "notes": "https://github.com/louislam/uptime-kuma/releases"
+    },
+    "analogj/scrutiny": {
+      "track": "major",
+      "notes": "https://github.com/AnalogJ/scrutiny/releases"
+    },
+    "pocketid/pocket-id": {
+      "track": "major",
+      "notes": "https://github.com/pocket-id/pocket-id/releases"
+    },
+    "forgejo/forgejo": {
+      "track": "major",
+      "notes": "https://codeberg.org/forgejo/forgejo/releases"
     }
   }
 }

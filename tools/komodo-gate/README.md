@@ -164,6 +164,16 @@ ssh the-grid 'D=$(mktemp -d); /tmp/komodo-gate -dry-run -state "$D/state.json"; 
 `-dry-run` (or `DRY_RUN=1`) prints the message instead of sending it. It does not read the Telegram
 files. It still reads the Komodo API. If there are updates, it really starts Trivy.
 
+## Scan of one pair of digests
+
+```powershell
+ssh the-grid '/usr/local/bin/komodo-gate -pair nicolargo/glances@sha256:<current> nicolargo/glances@sha256:<candidate>'
+```
+
+`-pair` compares two images with the same rules as a round, and prints JSON (`verdict`, `detail`,
+`current`, `candidate`). It reads no secret, sends no message and saves no state. It also covers a
+pinned image, because Komodo is not part of it. `ERRORE` gives exit code 1.
+
 ## Installation and verification
 
 The units are in `nodes/the-grid/systemd/`: `komodo-gate.service` and `komodo-gate.timer`. The

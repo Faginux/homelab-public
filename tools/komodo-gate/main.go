@@ -122,8 +122,16 @@ func main() {
 	platform := flag.String("platform", "linux/amd64", "piattaforma da scansionare")
 	hostLabel := flag.String("host-label", "the-grid", "nome dell'host nei messaggi")
 	dryRun := flag.Bool("dry-run", os.Getenv("DRY_RUN") == "1", "stampa il messaggio invece di mandarlo (anche DRY_RUN=1)")
+	pair := flag.Bool("pair", false, "judge one pair: komodo-gate -pair repo@sha256:<current> repo@sha256:<candidate>. Prints JSON: no message, no state, no secret")
 	flag.Parse()
 
+	if *pair {
+		if err := pairErr(os.Stdout, &trivyScanner{image: *trivyImage, cacheVolume: *cacheVolume, platform: *platform}, flag.Args()); err != nil {
+			fmt.Fprintln(os.Stderr, "komodo-gate:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := mainErr(*komodoURL, *secretsDir, *statePath, *trivyImage, *cacheVolume, *platform, *hostLabel, *dryRun); err != nil {
 		fmt.Fprintln(os.Stderr, "komodo-gate:", err)
 		os.Exit(1)

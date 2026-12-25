@@ -6,10 +6,8 @@
 #  its own Glances. ARCADE already has one (a Windows service).
 #
 #  Decisions:
-#   - Image pinned to 4.5.9-full by the digest of the multi-arch index (it
-#     contains linux/amd64). A tag can be published again, a digest cannot.
-#     Digest read from the registry on 2026-11-08. 4.5.9 is the last 4.x
-#     release (5.0 is in beta).
+#   - Image pinned by the digest of the multi-arch index (it contains
+#     linux/amd64). A tag can be published again, a digest cannot.
 #   - Port on the Tailscale IP of the-grid only, never 0.0.0.0. Glances has no
 #     authentication here, and its API shows the host name, the system and
 #     the addresses. Docker must start after Tailscale: the unit
@@ -31,7 +29,8 @@ services:
     # 2026-12-19: 4.5.10 -> 5.0.0 (major; release notes read). Test on loopback with the same options:
     # the API /api/5 answers for cpu, mem, fs, sensors and uptime. Glances 5 binds to 127.0.0.1 by
     # default, so "-B 0.0.0.0" is needed here (the port is published on the Tailscale IP only).
-    image: nicolargo/glances:5.0.0-full@sha256:c9f4b50550c1a2ae439273be4c46e5609fd9393a1402e3ecb30cf7240c12eca0
+    # 2026-12-25: 5.0.0 -> 5.0.1 (security patches). Same loopback test: the five endpoints answer.
+    image: nicolargo/glances:5.0.1-full@sha256:751de3f9e49fa07408f8b13c52001fad08e466570cebcbbe87d7dd435f06c20e
     container_name: glances
     restart: unless-stopped
     environment:
