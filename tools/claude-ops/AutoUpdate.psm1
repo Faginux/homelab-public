@@ -69,6 +69,13 @@ function Send-Heartbeat {
 
 # ---------------------------------------------------------------- rules (no input or output)
 
+function Get-ShortImageName {
+    # The name that release-check uses: no registry host. "ghcr.io/a/b" -> "a/b", "a/b" -> "a/b".
+    param([Parameter(Mandatory)][string]$ImageRepo)
+    $first, $rest = $ImageRepo -split '/', 2
+    if ($rest -and ($first -match '[.:]' -or $first -eq 'localhost')) { $rest } else { $ImageRepo }
+}
+
 function ConvertTo-VersionPart {
     # "v3.5.2", "5.0.1-full" -> parts. $null if the text is not a version with three numbers.
     param([AllowEmptyString()][AllowNull()][string]$Text)
@@ -184,7 +191,7 @@ function Get-ServiceDecision {
     $newTag = ''
     if ($Policy.Mode -eq 'pin') {
         if ($PinNews.ContainsKey('error')) { throw $PinNews['error'] }
-        $news = $PinNews[$Policy.ImageRepo]
+        $news = $PinNews[(Get-ShortImageName $Policy.ImageRepo)]
         if ($news) {
             if ($news.PSObject.Properties['error'] -and $news.error) { throw $news.error }
             # "safe" can be a newer minor. "patch" stays in the same minor.
@@ -298,7 +305,7 @@ function Invoke-AutoUpdateRun {
     if (-not $stopped) {
         $pinNews = @{}
         try {
-            $names = @(Get-AutoUpdateCatalog | Where-Object Mode -EQ 'pin' | ForEach-Object { $_.ImageRepo }) -join ','
+            $names = @(Get-AutoUpdateCatalog | Where-Object Mode -EQ 'pin' | ForEach-Object { Get-ShortImageName $_.ImageRepo }) -join ','
             $list = if ($names) { Invoke-CheckTool 'release-check' @('-repo', $script:Settings.ToolClone, '-json', '-only', $names) | ConvertFrom-Json }
             foreach ($item in @($list)) { if ($item) { $pinNews[$item.name] = $item } }
         }

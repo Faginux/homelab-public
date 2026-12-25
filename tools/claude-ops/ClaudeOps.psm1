@@ -73,7 +73,10 @@ $script:Catalog = @{
         Tier = 2; Releases = 'Donkie/Spoolman'
     }
     'tautulli/tautulli' = @{
-        Mode = 'tag'; WatchSeconds = 180
+        # Pinned: the version label of its image is "master", so "latest" does not tell the version.
+        Mode = 'pin'; WatchSeconds = 180; Server = 'the-grid'
+        ImageRepo   = 'ghcr.io/tautulli/tautulli'
+        ComposePath = 'nodes/the-grid/tautulli/docker-compose.yml'
         Probe = @{ Type = 'Http'; Url = 'http://198.51.100.20:8181/status'; Pattern = '"result":\s*"success"' }
         Data = @{ Root = '/srv/docker/tautulli/config'; Exclude = @('cache', 'backups', 'logs'); Keys = @('tautulli.db:session_history', 'tautulli.db:users') }
         Tier = 2; Releases = 'Tautulli/Tautulli'

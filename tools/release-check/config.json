@@ -79,6 +79,10 @@
       "track": "major",
       "notes": "https://github.com/louislam/uptime-kuma/releases"
     },
+    "tautulli/tautulli": {
+      "track": "major",
+      "notes": "https://github.com/Tautulli/Tautulli/releases"
+    },
     "analogj/scrutiny": {
       "track": "major",
       "notes": "https://github.com/AnalogJ/scrutiny/releases"

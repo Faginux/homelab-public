@@ -20,7 +20,11 @@
 
 services:
   tautulli:
-    image: ghcr.io/tautulli/tautulli:latest
+    # Version tag and digest since 2026-12-25 (before: latest). The version label of this image is
+    # "master", so only the tag tells the version. v2.19.2 has the same commit as the latest of that day.
+    # The first start of a new version can change the database: change the pin only with
+    # tools/claude-ops (BumpPin), because it copies the data first.
+    image: ghcr.io/tautulli/tautulli:v2.19.2@sha256:ace097d989148687f565cf752fb587fba98e2fdda45448667e8ab3f95322b811
     container_name: tautulli
     restart: unless-stopped
     labels:

@@ -32,7 +32,7 @@ function Test-Case {
     function script:Get-AutoUpdateCatalog {
         foreach ($key in $script:World.Services.Keys | Sort-Object) {
             $s = $script:World.Services[$key]
-            [pscustomobject]@{ Key = "$key/$key"; Stack = $key; Service = $key; Mode = $s.Mode; ImageRepo = "x/$key"; Tier = $s.Tier; Releases = "x/$key"; AllowMinor = $s.AllowMinor; MaxVersionOf = $s.MaxVersionOf; HasData = $s.HasData }
+            [pscustomobject]@{ Key = "$key/$key"; Stack = $key; Service = $key; Mode = $s.Mode; ImageRepo = "$($s.Registry)x/$key"; Tier = $s.Tier; Releases = "x/$key"; AllowMinor = $s.AllowMinor; MaxVersionOf = $s.MaxVersionOf; HasData = $s.HasData }
         }
     }
     function script:Get-UpdateCandidate {
@@ -46,6 +46,7 @@ function Test-Case {
         param($Name, $Arguments)
         $w = $script:World
         $w.Tools += "$Name $($Arguments[0])"
+        if ($Arguments -contains '-only') { $w.Only = $Arguments[-1] }
         if ($Name -eq 'komodo-gate') {
             if ($w.GateThrows) { throw 'the scan failed' }
             return @{ verdict = $w.Verdict; detail = 'd'; current = $Arguments[1]; candidate = $(if ($w.GateOther) { 'x/y@sha256:other' } else { $Arguments[2] }) } | ConvertTo-Json
@@ -72,7 +73,7 @@ function Test-Case {
 function New-World {
     param([hashtable]$Services = @{ app = @{} }, [int[]]$LiveTiers = @(1))
     foreach ($name in @($Services.Keys)) {
-        $service = @{ Mode = 'tag'; Tier = 1; AllowMinor = $false; MaxVersionOf = $null; Old = '1.2.0'; New = '1.2.1'; Build = ''; Throws = ''; HasData = $false }
+        $service = @{ Mode = 'tag'; Tier = 1; AllowMinor = $false; MaxVersionOf = $null; Old = '1.2.0'; New = '1.2.1'; Build = ''; Throws = ''; HasData = $false; Registry = '' }
         foreach ($field in @($Services[$name].Keys)) { $service[$field] = $Services[$name][$field] }
         $Services[$name] = $service
     }
@@ -82,7 +83,7 @@ function New-World {
         Now = [datetime]'2026-12-01T10:35:20'; Folder = $folder; Services = $Services; Bad = @(); Open = @(); Hub = ''; News = @(); Verdict = 'PASSA'
         Release = @{ found = $true; prerelease = $false; breaking = @(); security = @(); empty_notes = @() }
         Sent = @(); Beats = 0; Tools = @(); DryCalls = @(); LiveCalls = @(); Results = @{}; Recoveries = 0; RecoveryResult = @{ exitCode = 0; recovered = @() }
-        TelegramDown = $false; GateThrows = $false; GateOther = $false; ReleaseThrows = $false; EngineThrows = $false
+        TelegramDown = $false; GateThrows = $false; GateOther = $false; ReleaseThrows = $false; EngineThrows = $false; Only = ''
     }
     & $module { param($w, $t) $script:World = $w; $script:Settings.LiveTiers = $t } $world $LiveTiers
     return $world
@@ -121,6 +122,12 @@ try {
     Test-Case 'a tier that Faginux did not open: only judged, also with -Execute' ($r.rows[0].decision -eq 'would-update' -and -not $w.LiveCalls.Count)
     $tiers = [regex]::Match([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'AutoUpdate.psm1')), 'LiveTiers\s+= @\(([^)]*)\)').Groups[1].Value
     Test-Case 'the file opens no tier 2 or 3' ($tiers -notmatch '[23]') "LiveTiers: $tiers"
+
+    # release-check names an image without its registry host.
+    $w = New-World -Services @{ app = @{ Mode = 'pin'; Old = 'v1.2.0'; New = ''; Registry = 'ghcr.io/' }; hub = @{ Mode = 'pin'; New = '' } }
+    $w.News = @([pscustomobject]@{ name = 'x/app'; patch = 'v1.2.1' })
+    $r = Invoke-Day $w
+    Test-Case 'a pin on another registry: release-check gets the short name, and its answer arrives' ($w.Only -eq 'x/app,x/hub' -and $r.rows[0].to -eq 'v1.2.1' -and $r.rows[0].decision -eq 'wait' -and $r.rows[1].decision -eq 'none') "only: $($w.Only), to: $($r.rows[0].to), $($r.rows[0].reason)"
 
     # ------------------------------------------------------------ the clock
 
