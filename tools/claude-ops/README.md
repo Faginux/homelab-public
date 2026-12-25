@@ -125,7 +125,7 @@ the live clone does not have, because that change would arrive with the update.
   Destroy and no write request.
 - Only the services in `$Catalog`. Never a stack in `$BlockedStacks`.
 - Never a database or cache image (postgres, mariadb, mysql, redis, mongo, valkey).
-- `Update` takes only the tag `latest`. `BumpPin` takes only a patch bump: same major, minor and suffix. For `glances` it also takes a higher minor. It never uses `--force`, and it checks that exactly one line changes.
+- `Update` takes only the tag `latest`. `BumpPin` takes only a patch bump: same major, minor and suffix. For `glances` and `tautulli` it also takes a higher minor. It never uses `--force`, and it checks that exactly one line changes.
 - The container check uses `docker inspect --format` with fixed fields only, never the environment. The content of a log or of an HTTP answer never goes into the result.
 
 ## Exit codes

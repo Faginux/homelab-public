@@ -79,7 +79,7 @@ $script:Catalog = @{
         ComposePath = 'nodes/the-grid/tautulli/docker-compose.yml'
         Probe = @{ Type = 'Http'; Url = 'http://198.51.100.20:8181/status'; Pattern = '"result":\s*"success"' }
         Data = @{ Root = '/srv/docker/tautulli/config'; Exclude = @('cache', 'backups', 'logs'); Keys = @('tautulli.db:session_history', 'tautulli.db:users') }
-        Tier = 2; Releases = 'Tautulli/Tautulli'
+        Tier = 2; Releases = 'Tautulli/Tautulli'; AllowMinor = $true
     }
     'yamtrack/yamtrack' = @{
         Mode = 'tag'; WatchSeconds = 180
